@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#09090b" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>Frentis (whyfren) — Systems &amp; Software Engineer</title>
+		<meta
+			name="description"
+			content="Portfolio of Frentis Radytia Pratama (@whyfren) — building offline-first Rust tools, AI-assisted OOXML document pipelines, high-throughput Axum backends, and client-side web systems."
+		/>
+		<meta property="og:title" content="Frentis (whyfren) — Systems & Software Engineer" />
+		<meta
+			property="og:description"
+			content="I turn complex ideas into working systems. Selected work: Diformat.id, comp.rs, Oskadusi Election, and RustyMan."
+		/>
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://whyfren.github.io" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<script>
+			try {
+				const stored = localStorage.getItem('whyfren:theme');
+				if (stored === 'light') {
+					document.documentElement.classList.remove('dark');
+					document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#fafafa');
+				} else {
+					document.documentElement.classList.add('dark');
+				}
+			} catch (_) {}
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover" class="bg-[var(--bg)] text-[var(--fg)] antialiased selection:bg-[var(--fg)] selection:text-[var(--bg)]">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

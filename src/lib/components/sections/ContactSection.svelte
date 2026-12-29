@@ -1,0 +1,106 @@
+<script lang="ts">
+	import { ArrowUpRight, Check, Copy } from 'lucide-svelte';
+	import { CONTACTS } from '$lib/data/portfolio';
+	import { portfolioState } from '$lib/state/portfolio.svelte';
+
+	let copiedId = $state<string | null>(null);
+
+	async function handleCopy(id: string, value: string) {
+		try {
+			await navigator.clipboard.writeText(value);
+			copiedId = id;
+			portfolioState.pushLog('out', `copied ${value}`);
+			setTimeout(() => {
+				if (copiedId === id) copiedId = null;
+			}, 1600);
+		} catch (_) {}
+	}
+</script>
+
+<section
+	class="h-full w-full flex flex-col justify-between gap-6"
+	aria-labelledby="contact-heading"
+>
+	<div class="my-auto flex flex-col gap-8 max-w-4xl">
+		<div class="flex flex-col gap-3">
+			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+				<span data-matrix class="whitespace-nowrap">05 / CONTACT</span>
+				<span data-hairline class="hidden sm:block h-px w-16 bg-[var(--border-strong)] shrink-0"></span>
+				<span class="hidden sm:inline whitespace-nowrap">NO LONG FORMS</span>
+			</div>
+
+			<h2
+				id="contact-heading"
+				data-matrix
+				class="font-[var(--font-display)] text-4xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.05] text-[var(--fg)]"
+			>
+				Have something interesting in mind?
+			</h2>
+
+			<p data-rise class="text-[14.5px] sm:text-[15.5px] leading-relaxed text-[var(--fg-muted)] max-w-[54ch]">
+				Open to engineering collaborations, systems tooling, and ambitious builds. Reach out directly through any channel below.
+			</p>
+		</div>
+
+		<!-- Hairline Direct Contact Rows -->
+		<div class="border-t border-[var(--border)]">
+			{#each CONTACTS as contact (contact.id)}
+				<div
+					data-slice
+					class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 px-2 border-b border-[var(--border)] hover:bg-[var(--surface)]/70 transition-colors"
+				>
+					<div class="flex items-baseline gap-4 min-w-0">
+						<span class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--fg-subtle)] w-24 shrink-0">
+							{contact.label}
+						</span>
+						<div class="min-w-0">
+							<div class="font-[var(--font-display)] text-base sm:text-lg font-medium text-[var(--fg)] truncate">
+								{contact.handle}
+							</div>
+							<div class="font-mono text-[10.5px] text-[var(--fg-subtle)] mt-0.5">
+								{contact.note}
+							</div>
+						</div>
+					</div>
+
+					<div class="flex items-center gap-2 shrink-0 sm:pl-4 pl-28">
+						{#if contact.copyValue}
+							<button
+								type="button"
+								onclick={() => handleCopy(contact.id, contact.copyValue!)}
+								class="inline-flex h-8 items-center gap-1.5 border border-[var(--border)] px-3 font-mono text-[10.5px] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] rounded-xs transition-colors cursor-pointer"
+							>
+								{#if copiedId === contact.id}
+									<Check class="h-3 w-3" />
+									<span>copied</span>
+								{:else}
+									<Copy class="h-3 w-3" />
+									<span>copy</span>
+								{/if}
+							</button>
+						{/if}
+
+						<a
+							href={contact.href}
+							target={contact.href.startsWith('mailto:') ? undefined : '_blank'}
+							rel={contact.href.startsWith('mailto:') ? undefined : 'noreferrer'}
+							class="inline-flex h-8 items-center gap-1.5 border border-[var(--fg)] bg-[var(--fg)] text-[var(--bg)] px-3 font-mono text-[10.5px] font-medium hover:opacity-88 rounded-xs transition-opacity"
+						>
+							<span>open</span>
+							<ArrowUpRight class="h-3 w-3" />
+						</a>
+					</div>
+				</div>
+			{/each}
+		</div>
+	</div>
+
+	<!-- Footer hint -->
+	<div class="shrink-0 pt-3">
+		<div data-hairline class="h-px w-full bg-[var(--border)] mb-3"></div>
+		<div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] text-[var(--fg-subtle)]">
+			<span>Tip: type <code class="text-[var(--fg)]">copy email</code>, <code class="text-[var(--fg)]">theme</code>, or <code class="text-[var(--fg)]">replay</code> in the terminal.</span>
+			<span>whyfren.github.io · Svelte 5 · Bun · GSAP</span>
+		</div>
+	</div>
+</section>

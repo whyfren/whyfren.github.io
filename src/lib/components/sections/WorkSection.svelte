@@ -1,0 +1,154 @@
+<script lang="ts">
+	import { ArrowUpRight } from 'lucide-svelte';
+	import { PROJECTS, type ProjectItem } from '$lib/data/portfolio';
+	import { portfolioState } from '$lib/state/portfolio.svelte';
+	import Badge from '$lib/components/ui/badge.svelte';
+	import Button from '$lib/components/ui/button.svelte';
+	import DiformatPreview from '$lib/components/previews/DiformatPreview.svelte';
+	import OskadusiElectionPreview from '$lib/components/previews/OskadusiElectionPreview.svelte';
+
+	let revealColor = $state(false);
+	let active = $derived(portfolioState.selectedProject);
+
+	function select(project: ProjectItem) {
+		portfolioState.selectProject(project.id);
+	}
+</script>
+
+<section
+	class="h-full w-full flex flex-col justify-between gap-5"
+	aria-labelledby="work-heading"
+>
+	<!-- Header -->
+	<div class="flex flex-wrap items-end justify-between gap-4 shrink-0">
+		<div class="flex flex-col gap-2">
+			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+				<span data-matrix class="whitespace-nowrap">02 / SELECTED WORK</span>
+				<span data-hairline class="hidden sm:block h-px w-16 bg-[var(--border-strong)] shrink-0"></span>
+				<span class="hidden sm:inline whitespace-nowrap">4 HIGH-SIGNAL SYSTEMS</span>
+			</div>
+			<h2
+				id="work-heading"
+				data-matrix
+				class="font-[var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[var(--fg)]"
+			>
+				Built for real load, real users.
+			</h2>
+		</div>
+
+		<button
+			type="button"
+			onclick={() => (revealColor = !revealColor)}
+			class="font-mono text-[10.5px] uppercase tracking-wider border border-[var(--border)] px-2.5 py-1 rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+		>
+			preview: {revealColor ? 'color locked' : 'mono → hover color'}
+		</button>
+	</div>
+
+	<!-- Split Index + Live Preview Stage -->
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 flex-1 min-h-0 items-stretch">
+		<!-- Left: Curated Index List -->
+		<div class="lg:col-span-5 flex flex-col justify-center min-h-0">
+			<div class="border-t border-[var(--border)]">
+				{#each PROJECTS as project (project.id)}
+					<div
+						role="button"
+						tabindex="0"
+						data-slice
+						onmouseenter={() => select(project)}
+						onfocus={() => select(project)}
+						onclick={() => portfolioState.openProject(project.id)}
+						onkeydown={(e) => {
+							if (e.key === 'Enter' || e.key === ' ') {
+								e.preventDefault();
+								portfolioState.openProject(project.id);
+							}
+						}}
+						class="group border-b border-[var(--border)] py-4 px-3 transition-colors duration-150 cursor-pointer outline-none {active.id === project.id
+							? 'bg-[var(--surface)]'
+							: 'hover:bg-[var(--surface)]/60'}"
+					>
+						<div class="flex items-start justify-between gap-3">
+							<div class="flex items-baseline gap-3 min-w-0">
+								<span class="font-mono text-[11px] text-[var(--fg-subtle)] shrink-0">
+									{project.index}
+								</span>
+								<div class="min-w-0">
+									<div class="flex items-center gap-2 flex-wrap">
+										<h3 class="font-[var(--font-display)] text-lg font-semibold tracking-tight text-[var(--fg)]">
+											{project.title}
+										</h3>
+										{#if active.id === project.id}
+											<span class="h-1.5 w-1.5 bg-[var(--fg)] rounded-none shrink-0"></span>
+										{/if}
+									</div>
+									<p class="text-[12.5px] leading-snug text-[var(--fg-muted)] mt-1 line-clamp-2">
+										{project.tagline}
+									</p>
+								</div>
+							</div>
+							<ArrowUpRight
+								class="h-4 w-4 shrink-0 text-[var(--fg-subtle)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all mt-1"
+							/>
+						</div>
+
+						<div class="flex items-center justify-between gap-2 mt-2.5 pl-7 font-mono text-[10px] text-[var(--fg-subtle)]">
+							<span>{project.status}</span>
+							<span>{project.metrics[0]?.value}</span>
+						</div>
+					</div>
+				{/each}
+			</div>
+		</div>
+
+		<!-- Right: Monochrome-to-Color Preview Showcase -->
+		<div class="lg:col-span-7 flex flex-col justify-center min-h-0 gap-3" data-slice>
+			<div
+				role="button"
+				tabindex="0"
+				onclick={() => portfolioState.openProject(active.id)}
+				onkeydown={(e) => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						portfolioState.openProject(active.id);
+					}
+				}}
+				class="group relative w-full aspect-[16/10] max-h-[420px] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-xs overflow-hidden bg-[var(--surface)] cursor-pointer transition-colors"
+			>
+				{#if active.previewKind === 'diformat'}
+					<DiformatPreview alwaysColor={revealColor} />
+				{:else if active.previewKind === 'oskadusi'}
+					<OskadusiElectionPreview alwaysColor={revealColor} />
+				{:else if active.screenshots && active.screenshots[0]}
+					<img
+						src={active.screenshots[0].src}
+						alt={active.screenshots[0].alt}
+						class="w-full h-full object-contain bg-[#0b0b0e] transition-all duration-500 {revealColor
+							? 'grayscale-0 contrast-100'
+							: 'grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100'}"
+					/>
+				{/if}
+
+				<div class="pointer-events-none absolute bottom-2.5 right-2.5 border border-[var(--border-strong)] bg-[var(--bg)]/90 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-wider text-[var(--fg)] opacity-0 group-hover:opacity-100 transition-opacity">
+					open case study ↵
+				</div>
+			</div>
+
+			<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+				<div class="flex flex-wrap gap-1.5">
+					{#each active.stack.slice(0, 5) as tech}
+						<Badge variant="outline">{tech}</Badge>
+					{/each}
+				</div>
+				<Button
+					onclick={() => portfolioState.openProject(active.id)}
+					variant="outline"
+					size="sm"
+				>
+					<span>Open Case Study</span>
+					<ArrowUpRight class="h-3 w-3" />
+				</Button>
+			</div>
+		</div>
+	</div>
+</section>

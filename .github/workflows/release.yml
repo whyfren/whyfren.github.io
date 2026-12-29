@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.0.0). Defaults to package.json version.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type-check SvelteKit app
+        run: bun run check
+
+      - name: Build static site
+        run: bun run build
+
+      - name: Resolve release tag
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            VER="${INPUT_VERSION:-$(bun -e 'console.log(require("./package.json").version)')}"
+            VER="${VER#v}"
+            TAG="v${VER}"
+          fi
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "Resolved release tag: ${TAG}"
+
+      - name: Package static release assets
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          mkdir -p release-dist
+          tar -czf "release-dist/whyfren-portfolio-${TAG}-static.tar.gz" -C build .
+          (cd build && zip -qr "../release-dist/whyfren-portfolio-${TAG}-static.zip" .)
+          (cd release-dist && sha256sum whyfren-portfolio-* > SHA256SUMS.txt)
+          ls -lh release-dist
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: whyfren.github.io ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            release-dist/whyfren-portfolio-*.tar.gz
+            release-dist/whyfren-portfolio-*.zip
+            release-dist/SHA256SUMS.txt

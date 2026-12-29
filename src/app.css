@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--font-display: 'Space Grotesk', system-ui, sans-serif;
+	--font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+	color-scheme: light;
+	--bg: #fafafa;
+	--surface: #f4f4f5;
+	--surface-2: #ececef;
+	--surface-elevated: #ffffff;
+	--border: #e4e4e7;
+	--border-strong: #a1a1aa;
+	--fg: #09090b;
+	--fg-muted: #52525b;
+	--fg-subtle: #71717a;
+	--fg-inverse: #fafafa;
+	--bg-inverse: #09090b;
+
+	/* Color exception: syntax highlighting tokens (light monochrome backdrop) */
+	--syn-bg: #f4f4f5;
+	--syn-kw: #b45309;
+	--syn-str: #047857;
+	--syn-type: #0369a1;
+	--syn-fn: #7c2d12;
+	--syn-num: #9f1239;
+	--syn-comment: #71717a;
+	--syn-punct: #52525b;
+	--syn-macro: #0f766e;
+	--syn-plain: #18181b;
+}
+
+:root.dark {
+	color-scheme: dark;
+	--bg: #09090b;
+	--surface: #111113;
+	--surface-2: #18181b;
+	--surface-elevated: #141417;
+	--border: #27272a;
+	--border-strong: #52525b;
+	--fg: #fafafa;
+	--fg-muted: #a1a1aa;
+	--fg-subtle: #71717a;
+	--fg-inverse: #09090b;
+	--bg-inverse: #fafafa;
+
+	/* Color exception: syntax highlighting tokens (dark obsidian backdrop) */
+	--syn-bg: #0d0d10;
+	--syn-kw: #fbbf24;
+	--syn-str: #6ee7b7;
+	--syn-type: #7dd3fc;
+	--syn-fn: #fdba74;
+	--syn-num: #fda4af;
+	--syn-comment: #6e6e77;
+	--syn-punct: #9b9ba5;
+	--syn-macro: #5eead4;
+	--syn-plain: #e4e4e7;
+}
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	background-color: var(--bg);
+	color: var(--fg);
+	font-family: var(--font-sans);
+	overflow: hidden;
+}
+
+/* Custom minimal monochrome scrollbars inside panes */
+.pane-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: var(--border-strong) transparent;
+}
+.pane-scroll::-webkit-scrollbar {
+	width: 5px;
+	height: 5px;
+}
+.pane-scroll::-webkit-scrollbar-track {
+	background: transparent;
+}
+.pane-scroll::-webkit-scrollbar-thumb {
+	background-color: var(--border);
+	border-radius: 9999px;
+}
+.pane-scroll::-webkit-scrollbar-thumb:hover {
+	background-color: var(--border-strong);
+}
+
+/* Subtle tactile paper/obsidian grain (pure monochrome SVG turbulence) */
+.mono-grain {
+	background-image: radial-gradient(var(--border) 0.5px, transparent 0.5px);
+	background-size: 24px 24px;
+	opacity: 0;
+}
+
+/* Crisp subtle noise overlay */
+.noise-overlay {
+	pointer-events: none;
+	position: fixed;
+	inset: 0;
+	z-index: 40;
+	opacity: 0.025;
+	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root.dark .noise-overlay {
+	opacity: 0.032;
+}
+
+/* Color exception: syntax spans */
+.tok-kw { color: var(--syn-kw); }
+.tok-str { color: var(--syn-str); }
+.tok-type { color: var(--syn-type); }
+.tok-fn { color: var(--syn-fn); }
+.tok-num { color: var(--syn-num); }
+.tok-comment { color: var(--syn-comment); font-style: italic; }
+.tok-punct { color: var(--syn-punct); }
+.tok-macro { color: var(--syn-macro); }
+.tok-plain { color: var(--syn-plain); }
+
+/* Focus rings strictly monochrome */
+*:focus-visible {
+	outline: 1.5px solid var(--fg);
+	outline-offset: 2px;
+}
+
+/* Cursor blink */
+@keyframes term-blink {
+	0%, 49% { opacity: 1; }
+	50%, 100% { opacity: 0; }
+}
+.cursor-blink {
+	animation: term-blink 1s steps(1, end) infinite;
+}
+
+@keyframes sheet-in {
+	from { transform: translateX(100%); }
+	to { transform: translateX(0); }
+}
+@keyframes sheet-out {
+	from { transform: translateX(0); }
+	to { transform: translateX(100%); }
+}
+@keyframes overlay-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+@keyframes overlay-out {
+	from { opacity: 1; }
+	to { opacity: 0; }
+}
+
+[data-sheet-content][data-state='open'] {
+	animation: sheet-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-sheet-content][data-state='closed'] {
+	animation: sheet-out 180ms cubic-bezier(0.4, 0, 1, 1);
+}
+[data-sheet-overlay][data-state='open'] {
+	animation: overlay-in 200ms ease-out;
+}
+[data-sheet-overlay][data-state='closed'] {
+	animation: overlay-out 160ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}
