@@ -19,7 +19,7 @@
 	class="h-full w-full flex flex-col justify-between gap-6 lg:gap-8"
 	aria-labelledby="profile-heading"
 >
-	<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center my-auto">
+	<div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start md:pt-6 lg:pt-12">
 		<!-- Left: Editorial Identity -->
 		<div class="lg:col-span-7 flex flex-col gap-5 min-w-0">
 			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">

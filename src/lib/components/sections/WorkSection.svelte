@@ -16,7 +16,7 @@
 </script>
 
 <section
-	class="h-full w-full flex flex-col justify-between gap-5"
+	class="h-full w-full flex flex-col gap-6"
 	aria-labelledby="work-heading"
 >
 	<!-- Header -->
@@ -46,9 +46,9 @@
 	</div>
 
 	<!-- Split Index + Live Preview Stage -->
-	<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 flex-1 min-h-0 items-stretch">
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 flex-1 min-h-0 items-start pt-2 lg:pt-4">
 		<!-- Left: Curated Index List -->
-		<div class="lg:col-span-5 flex flex-col justify-center min-h-0">
+		<div class="lg:col-span-5 flex flex-col min-h-0">
 			<div class="border-t border-[var(--border)]">
 				{#each PROJECTS as project (project.id)}
 					<div
@@ -102,7 +102,7 @@
 		</div>
 
 		<!-- Right: Monochrome-to-Color Preview Showcase -->
-		<div class="lg:col-span-7 flex flex-col justify-center min-h-0 gap-3" data-slice>
+		<div class="lg:col-span-7 flex flex-col min-h-0 gap-3" data-slice>
 			<div
 				role="button"
 				tabindex="0"
@@ -113,7 +113,7 @@
 						portfolioState.openProject(active.id);
 					}
 				}}
-				class="group relative w-full aspect-[16/10] max-h-[420px] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-xs overflow-hidden bg-[var(--surface)] cursor-pointer transition-colors"
+				class="group relative w-full aspect-[16/10] max-h-[460px] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-xs overflow-hidden bg-[var(--surface)] cursor-pointer transition-colors"
 			>
 				{#if active.previewKind === 'diformat'}
 					<DiformatPreview alwaysColor={revealColor} />

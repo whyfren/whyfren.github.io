@@ -125,6 +125,12 @@ body {
 .tok-macro { color: var(--syn-macro); }
 .tok-plain { color: var(--syn-plain); }
 
+/* Keep stage strictly blank until boot terminal finishes docking */
+:root[data-booting='1'] [data-stage-shell] {
+	opacity: 0 !important;
+	pointer-events: none;
+}
+
 /* Focus rings strictly monochrome */
 *:focus-visible {
 	outline: 1.5px solid var(--fg);

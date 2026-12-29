@@ -22,7 +22,7 @@ export function matrixDecode(
 		return null;
 	}
 
-	const duration = opts.duration ?? Math.min(0.65, Math.max(0.28, finalText.length * 0.018));
+	const duration = opts.duration ?? Math.min(1.25, Math.max(0.72, finalText.length * 0.032));
 	const delay = opts.delay ?? 0;
 	const state = { progress: 0 };
 
@@ -30,13 +30,13 @@ export function matrixDecode(
 		progress: 1,
 		duration,
 		delay,
-		ease: 'power2.out',
+		ease: 'power1.inOut',
 		onUpdate: () => {
 			const revealed = Math.floor(state.progress * finalText.length);
 			let out = '';
 			for (let i = 0; i < finalText.length; i++) {
 				const ch = finalText[i];
-				if (ch === ' ' || ch === '\n' || ch === '—' || ch === '·') {
+				if (ch === ' ' || ch === '\n' || ch === '·') {
 					out += ch;
 				} else if (i < revealed) {
 					out += ch;
@@ -86,15 +86,15 @@ export function animateStageEnter(container: HTMLElement): () => void {
 				slices,
 				{
 					clipPath: 'inset(0 100% 0 0)',
-					opacity: 0.25,
-					x: -8
+					opacity: 0.12,
+					x: -14
 				},
 				{
 					clipPath: 'inset(0 0% 0 0)',
 					opacity: 1,
 					x: 0,
-					duration: 0.48,
-					stagger: 0.055,
+					duration: 0.82,
+					stagger: 0.11,
 					ease: 'power3.out',
 					clearProps: 'clipPath,transform,opacity'
 				}
@@ -108,8 +108,8 @@ export function animateStageEnter(container: HTMLElement): () => void {
 				{ scaleX: 0, transformOrigin: 'left center' },
 				{
 					scaleX: 1,
-					duration: 0.42,
-					stagger: 0.04,
+					duration: 0.72,
+					stagger: 0.08,
 					ease: 'power2.out',
 					clearProps: 'transform'
 				}
@@ -120,12 +120,12 @@ export function animateStageEnter(container: HTMLElement): () => void {
 		if (rises.length > 0) {
 			gsap.fromTo(
 				rises,
-				{ opacity: 0, y: 10 },
+				{ opacity: 0, y: 16 },
 				{
 					opacity: 1,
 					y: 0,
-					duration: 0.36,
-					stagger: 0.045,
+					duration: 0.68,
+					stagger: 0.09,
 					ease: 'power2.out',
 					clearProps: 'transform,opacity'
 				}
@@ -137,8 +137,8 @@ export function animateStageEnter(container: HTMLElement): () => void {
 		const finalText = originals.get(el) ?? '';
 		if (!finalText.trim()) return;
 		const tween = matrixDecode(el, finalText, {
-			duration: idx === 0 ? 0.42 : 0.48,
-			delay: Math.min(0.24, idx * 0.045)
+			duration: idx === 0 ? 0.78 : 1.05,
+			delay: Math.min(0.45, idx * 0.095)
 		});
 		if (tween) activeTweens.push(tween);
 	});

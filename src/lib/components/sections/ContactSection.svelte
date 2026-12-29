@@ -21,7 +21,7 @@
 	class="h-full w-full flex flex-col justify-between gap-6"
 	aria-labelledby="contact-heading"
 >
-	<div class="my-auto flex flex-col gap-8 max-w-4xl">
+	<div class="pt-2 md:pt-6 lg:pt-10 flex flex-col gap-8 max-w-5xl">
 		<div class="flex flex-col gap-3">
 			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
 				<span data-matrix class="whitespace-nowrap">05 / CONTACT</span>

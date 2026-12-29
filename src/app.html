@@ -5,12 +5,12 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#09090b" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<title>Frentis (whyfren) — Systems &amp; Software Engineer</title>
+		<title>Frentis (whyfren) | Systems &amp; Software Engineer</title>
 		<meta
 			name="description"
-			content="Portfolio of Frentis Radytia Pratama (@whyfren) — building offline-first Rust tools, AI-assisted OOXML document pipelines, high-throughput Axum backends, and client-side web systems."
+			content="Portfolio of Frentis Radytia Pratama (@whyfren): building offline-first Rust tools, AI-assisted OOXML document pipelines, high-throughput Axum backends, and client-side web systems."
 		/>
-		<meta property="og:title" content="Frentis (whyfren) — Systems & Software Engineer" />
+		<meta property="og:title" content="Frentis (whyfren) | Systems & Software Engineer" />
 		<meta
 			property="og:description"
 			content="I turn complex ideas into working systems. Selected work: Diformat.id, comp.rs, Oskadusi Election, and RustyMan."
@@ -31,6 +31,10 @@
 					document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#fafafa');
 				} else {
 					document.documentElement.classList.add('dark');
+				}
+				const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				if (!reduced && sessionStorage.getItem('whyfren:booted') !== '1') {
+					document.documentElement.dataset.booting = '1';
 				}
 			} catch (_) {}
 		</script>

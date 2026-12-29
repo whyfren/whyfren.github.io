@@ -115,7 +115,7 @@ export const SECTIONS: SectionMeta[] = [
 		shortLabel: 'profile',
 		label: 'Profile',
 		path: '~/profile',
-		title: '01 — Profile'
+		title: '01 / Profile'
 	},
 	{
 		id: 'work',
@@ -123,7 +123,7 @@ export const SECTIONS: SectionMeta[] = [
 		shortLabel: 'work',
 		label: 'Selected Work',
 		path: '~/work',
-		title: '02 — Selected Work'
+		title: '02 / Selected Work'
 	},
 	{
 		id: 'how',
@@ -131,7 +131,7 @@ export const SECTIONS: SectionMeta[] = [
 		shortLabel: 'how-it-works',
 		label: 'How It Works',
 		path: '~/how-it-works',
-		title: '03 — How It Works'
+		title: '03 / How It Works'
 	},
 	{
 		id: 'beyond',
@@ -139,7 +139,7 @@ export const SECTIONS: SectionMeta[] = [
 		shortLabel: 'beyond',
 		label: 'Beyond the Screen',
 		path: '~/beyond',
-		title: '04 — Beyond the Screen'
+		title: '04 / Beyond the Screen'
 	},
 	{
 		id: 'contact',
@@ -147,7 +147,7 @@ export const SECTIONS: SectionMeta[] = [
 		shortLabel: 'contact',
 		label: 'Contact',
 		path: '~/contact',
-		title: '05 — Contact'
+		title: '05 / Contact'
 	}
 ];
 
@@ -174,7 +174,7 @@ pub struct Engineer {
 pub const FRENTIS: Engineer = Engineer {
     name: "Frentis Radytia Pratama",
     handle: "@whyfren",
-    base: "Bekasi, ID // SMKN 2 Kota Bekasi (RPL)",
+    base: "Bekasi, ID · SMKN 2 Bekasi (RPL)",
     focus: [
         "Rust + Axum backends",
         "Pure-Rust CLI & OOXML engines",
@@ -202,7 +202,7 @@ export const PROJECTS: ProjectItem[] = [
 		role: 'System Architect & Builder',
 		tagline: 'AI Agents + Human-in-the-Loop document engineering platform (Cobalt Fold V1.0).',
 		summary:
-			'Automates academic, internship (PKL/KKN), and organization (LPJ) report formatting directly into editable Pure-Rust OOXML .docx files — with zero fabricated facts.',
+			'Automates academic, internship (PKL/KKN), and organization (LPJ) report formatting directly into editable Pure-Rust OOXML .docx files, with zero fabricated facts.',
 		problem:
 			'Students and organizations lose nights fighting broken Word margins, manual dotted Tables of Contents, and mixed Roman/Arabic page numbering. Naive AI wrappers either wreck .docx XML or hallucinate missing numbers and dates.',
 		systemDesign: [
@@ -231,7 +231,7 @@ export const PROJECTS: ProjectItem[] = [
 		status: 'Published · crates.io v0.5.1',
 		year: '2026',
 		role: 'Creator & Maintainer',
-		tagline: '100% pure-Rust offline image analyzer & compressor — CLI, native GUI, and crate.',
+		tagline: '100% pure-Rust offline image analyzer & compressor: CLI, native GUI, and crate.',
 		summary:
 			'Scans directories recursively and compresses PNG, JPEG, and WebP assets in parallel across CPU cores with zero external binaries and zero cloud uploads.',
 		problem:
@@ -315,7 +315,7 @@ export const PROJECTS: ProjectItem[] = [
 		summary:
 			'A single Rust game engine rendering both a native terminal TUI and a browser WebAssembly build, where players navigate darkness with limited sightlines and roaming ghosts.',
 		problem:
-			'Wanted to learn low-level systems portability by sharing core simulation logic across wildly different targets — raw terminal escape sequences and a browser canvas/DOM loop — without rewriting game rules twice.',
+			'Wanted to learn low-level systems portability by sharing core simulation logic across wildly different targets (raw terminal escape sequences and a browser canvas/DOM loop) without rewriting game rules twice.',
 		systemDesign: [
 			'Clean module separation (game, ghosts, maps, player, renderer, storage, ui) decoupled from target-specific I/O.',
 			'Dual compilation targets: native CLI binary via crossterm published on crates.io (rustyman-game) and browser WebAssembly target via #[wasm_bindgen].',
@@ -459,13 +459,13 @@ export const PHILOSOPHY: PhilosophyItem[] = [
 		title: 'Monochrome Signal Over Decoration',
 		statement:
 			'Strip away decorative color, fake glow, and filler chrome until typography, hierarchy, and real artifacts carry the screen.',
-		proof: 'This portfolio locks chrome to grayscale — reserving color strictly for syntax and live project previews.'
+		proof: 'This portfolio locks chrome to grayscale, reserving color strictly for syntax and live project previews.'
 	},
 	{
 		index: '04',
 		title: 'Benchmark, Don’t Guess',
 		statement:
-			'Choose tools and algorithms from real measurements — file sizes, voter concurrency, install speed — not trend cycles.',
+			'Choose tools and algorithms from real measurements (file sizes, voter concurrency, install speed), not trend cycles.',
 		proof: 'Bun selected on measured speed; comp.rs tracks exact 863MB → 150MB batch numbers; Axum sized for ~2,500 voters.'
 	}
 ];
@@ -533,7 +533,7 @@ impl WebGame {
 export const BEYOND_ITEMS: BeyondItem[] = [
 	{
 		id: 'haven-jakarta',
-		title: 'Haven Jakarta Game Jam — 1st Place',
+		title: 'Haven Jakarta Game Jam: 1st Place',
 		org: 'Haven Jakarta',
 		category: 'COMPETITION',
 		period: 'Nov 2026',
@@ -545,7 +545,7 @@ export const BEYOND_ITEMS: BeyondItem[] = [
 	},
 	{
 		id: 'garuda-hacks',
-		title: 'Garuda Hacks 7.0 Pre-University — 2nd Place',
+		title: 'Garuda Hacks 7.0 Pre-University: 2nd Place',
 		org: 'Garuda Hacks',
 		category: 'COMPETITION',
 		period: '2026',
@@ -555,7 +555,7 @@ export const BEYOND_ITEMS: BeyondItem[] = [
 	},
 	{
 		id: 'oskadusi-lead',
-		title: 'OSKADUSI (OSIS SMKN 2 Kota Bekasi) — Tech Project Lead',
+		title: 'OSKADUSI (OSIS SMKN 2 Kota Bekasi): Tech Project Lead',
 		org: 'SMKN 2 Kota Bekasi',
 		category: 'LEADERSHIP',
 		period: 'Ongoing',
@@ -573,11 +573,11 @@ export const BEYOND_ITEMS: BeyondItem[] = [
 		period: 'SMP',
 		highlight: 'OSIS Leader',
 		summary:
-			'Led student council initiatives and peer teams — balancing delegation, clear communication, and follow-through so school-wide programs stayed organized from plan to execution.'
+			'Led student council initiatives and peer teams, balancing delegation, clear communication, and follow-through so school-wide programs stayed organized from plan to execution.'
 	},
 	{
 		id: 'ftc-ncr',
-		title: 'FTC / NCR — Founding Digital Infrastructure Contributor',
+		title: 'FTC / NCR: Founding Digital Infrastructure Contributor',
 		org: 'NCR Robotics / FTC Track',
 		category: 'COMMUNITY',
 		period: '2026',
@@ -605,7 +605,7 @@ export const CONTACTS: ContactItem[] = [
 		label: 'Email',
 		handle: 'frentisradytiapratama@gmail.com',
 		href: 'mailto:frentisradytiapratama@gmail.com',
-		note: 'Direct — fastest way to reach me',
+		note: 'Direct, fastest way to reach me',
 		copyValue: 'frentisradytiapratama@gmail.com'
 	},
 	{
@@ -623,21 +623,17 @@ export const CONTACTS: ContactItem[] = [
 		note: 'Published packages (comp-rs, rustyman-game)'
 	},
 	{
-		// TODO: replace with your exact Instagram handle & URL
 		id: 'instagram',
 		label: 'Instagram',
-		handle: '@whyfren',
-		href: 'https://instagram.com/whyfren',
-		note: 'Visual updates & build logs',
-		isPlaceholder: true
+		handle: '@fren.tsx',
+		href: 'https://instagram.com/fren.tsx',
+		note: 'Visual updates & build logs'
 	},
 	{
-		// TODO: replace with your exact LinkedIn profile URL
 		id: 'linkedin',
 		label: 'LinkedIn',
-		handle: 'linkedin.com/in/whyfren',
-		href: 'https://linkedin.com/in/whyfren',
-		note: 'Experience & professional profile',
-		isPlaceholder: true
+		handle: 'Frentis Radytia Pratama',
+		href: 'https://www.linkedin.com/in/frentis-radytia-pratama',
+		note: 'Experience & professional profile'
 	}
 ];

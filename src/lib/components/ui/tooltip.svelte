@@ -15,8 +15,12 @@
 
 <TooltipPrimitive.Provider delayDuration={180}>
 	<TooltipPrimitive.Root>
-		<TooltipPrimitive.Trigger class="inline-flex">
-			{@render children()}
+		<TooltipPrimitive.Trigger>
+			{#snippet child({ props })}
+				<span {...props} class="inline-flex">
+					{@render children()}
+				</span>
+			{/snippet}
 		</TooltipPrimitive.Trigger>
 		<TooltipPrimitive.Portal>
 			<TooltipPrimitive.Content

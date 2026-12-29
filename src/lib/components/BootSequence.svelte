@@ -11,6 +11,8 @@
 
 	let overlayEl: HTMLDivElement | undefined = $state();
 	let boxEl: HTMLDivElement | undefined = $state();
+	let showTerminal = $state(false);
+	let showSkip = $state(false);
 	let typed = $state('');
 	let showLines = $state<string[]>([]);
 	let docking = $state(false);
@@ -46,13 +48,13 @@
 
 		const isDesktop = window.innerWidth >= 768;
 		const targetEl = document.querySelector<HTMLElement>(
-			isDesktop ? '[data-side-terminal]' : '[data-mobile-terminal]'
+			isDesktop ? '[data-bottom-terminal]' : '[data-mobile-terminal]'
 		);
 		const targetRect = targetEl?.getBoundingClientRect() ?? {
 			left: 0,
-			top: 0,
-			width: isDesktop ? 272 : window.innerWidth,
-			height: isDesktop ? window.innerHeight : 48
+			top: isDesktop ? window.innerHeight - 54 : 0,
+			width: window.innerWidth,
+			height: isDesktop ? 54 : 48
 		};
 
 		const currentRect = boxEl.getBoundingClientRect();
@@ -74,6 +76,7 @@
 			}
 		});
 
+		// Keep overlay 100% solid opaque while terminal shrinks & travels to its final home.
 		tl.to(
 			boxEl,
 			{
@@ -82,22 +85,13 @@
 				width: targetRect.width,
 				height: targetRect.height,
 				borderRadius: 0,
-				duration: 0.62,
+				duration: 1.05,
 				ease: 'power3.inOut'
 			},
 			0
 		);
 
-		tl.to(
-			overlayEl,
-			{
-				backgroundColor: 'rgba(9, 9, 11, 0)',
-				duration: 0.5,
-				ease: 'power2.out'
-			},
-			0.12
-		);
-
+		// Fade terminal box text cleanly right as it arrives so live dock takes over seamlessly.
 		tl.to(
 			boxEl,
 			{
@@ -105,7 +99,7 @@
 				duration: 0.16,
 				ease: 'power1.out'
 			},
-			0.54
+			1.02
 		);
 	}
 
@@ -118,33 +112,58 @@
 		};
 		window.addEventListener('keydown', handleKey);
 
-		// Phase 1: blank screen + cursor blink (260ms) -> type "bun run dev"
-		let charIdx = 0;
-		const startTyping = setTimeout(() => {
-			const typeNext = () => {
+		// 0–420ms: pure blank obsidian screen.
+		timers.push(
+			setTimeout(() => {
+				if (!aborted) showSkip = true;
+			}, 420)
+		);
+
+		// 580ms: reveal minimal terminal frame centered on blank canvas.
+		timers.push(
+			setTimeout(() => {
 				if (aborted) return;
-				if (charIdx < commandText.length) {
-					typed += commandText[charIdx++];
-					const delay = commandText[charIdx - 1] === ' ' ? 95 : 58 + Math.random() * 28;
-					timers.push(setTimeout(typeNext, delay));
-				} else {
-					// Phase 2: print boot lines quickly
-					bootLines.forEach((line, i) => {
-						timers.push(
-							setTimeout(() => {
-								if (aborted) return;
-								showLines = [...showLines, line];
-								if (i === bootLines.length - 1) {
-									timers.push(setTimeout(startDockAnimation, 240));
-								}
-							}, 140 + i * 115)
+				showTerminal = true;
+				requestAnimationFrame(() => {
+					if (boxEl && !aborted) {
+						gsap.fromTo(
+							boxEl,
+							{ opacity: 0, scale: 0.985 },
+							{ opacity: 1, scale: 1, duration: 0.34, ease: 'power2.out' }
 						);
-					});
-				}
-			};
-			typeNext();
-		}, 280);
-		timers.push(startTyping);
+					}
+				});
+			}, 580)
+		);
+
+		// 960ms: deliberately type "bun run dev" (105–145ms per character).
+		let charIdx = 0;
+		timers.push(
+			setTimeout(() => {
+				const typeNext = () => {
+					if (aborted) return;
+					if (charIdx < commandText.length) {
+						typed += commandText[charIdx++];
+						const delay = commandText[charIdx - 1] === ' ' ? 170 : 105 + Math.random() * 40;
+						timers.push(setTimeout(typeNext, delay));
+					} else {
+						// Stream boot lines at readable 240ms intervals, hold 540ms, then dock over 1.05s.
+						bootLines.forEach((line, i) => {
+							timers.push(
+								setTimeout(() => {
+									if (aborted) return;
+									showLines = [...showLines, line];
+									if (i === bootLines.length - 1) {
+										timers.push(setTimeout(startDockAnimation, 540));
+									}
+								}, 240 + i * 240)
+							);
+						});
+					}
+				};
+				typeNext();
+			}, 960)
+		);
 
 		return () => {
 			window.removeEventListener('keydown', handleKey);
@@ -160,36 +179,38 @@
 	aria-label="Terminal boot sequence"
 	tabindex="-1"
 >
-	<div
-		bind:this={boxEl}
-		class="w-[90vw] max-w-[540px] border border-[#27272a] bg-[#0d0d10] shadow-2xl overflow-hidden"
-	>
-		<div class="flex items-center justify-between border-b border-[#27272a] bg-[#111113] px-3.5 py-2">
-			<div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#a1a1aa]">
-				<span class="inline-block h-1.5 w-1.5 bg-[#fafafa]"></span>
-				<span>whyfren@sys — boot</span>
-			</div>
-			<span class="font-mono text-[10px] text-[#71717a]">zsh · bun</span>
-		</div>
-
-		<div class="p-5 sm:p-6 font-mono text-sm min-h-[188px] flex flex-col justify-start gap-2">
-			<div class="flex items-center gap-2 text-[#fafafa]">
-				<span class="text-[#71717a] select-none">~$</span>
-				<span>{typed}</span>
-				<span class="inline-block h-[1.1em] w-[0.55em] bg-[#fafafa] cursor-blink align-middle"></span>
-			</div>
-
-			{#if showLines.length > 0}
-				<div class="mt-2 flex flex-col gap-1 text-[11.5px] leading-relaxed text-[#a1a1aa]">
-					{#each showLines as line, idx}
-						<div class={idx === showLines.length - 1 ? 'text-[#fafafa]' : ''}>{line}</div>
-					{/each}
+	{#if showTerminal}
+		<div
+			bind:this={boxEl}
+			class="w-[90vw] max-w-[540px] border border-[#27272a] bg-[#0d0d10] shadow-2xl overflow-hidden opacity-0"
+		>
+			<div class="flex items-center justify-between border-b border-[#27272a] bg-[#111113] px-3.5 py-2">
+				<div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#a1a1aa]">
+					<span class="inline-block h-1.5 w-1.5 bg-[#fafafa]"></span>
+					<span>whyfren@sys // boot</span>
 				</div>
-			{/if}
-		</div>
-	</div>
+				<span class="font-mono text-[10px] text-[#71717a]">zsh · bun</span>
+			</div>
 
-	{#if !docking}
+			<div class="p-5 sm:p-6 font-mono text-sm min-h-[188px] flex flex-col justify-start gap-2">
+				<div class="flex items-center gap-2 text-[#fafafa]">
+					<span class="text-[#71717a] select-none">~$</span>
+					<span>{typed}</span>
+					<span class="inline-block h-[1.1em] w-[0.55em] bg-[#fafafa] cursor-blink align-middle"></span>
+				</div>
+
+				{#if showLines.length > 0}
+					<div class="mt-2 flex flex-col gap-1 text-[11.5px] leading-relaxed text-[#a1a1aa]">
+						{#each showLines as line, idx}
+							<div class={idx === showLines.length - 1 ? 'text-[#fafafa]' : ''}>{line}</div>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		</div>
+	{/if}
+
+	{#if showSkip && !docking}
 		<button
 			type="button"
 			onclick={skip}

@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ChevronDown, ChevronUp } from 'lucide-svelte';
-	import { SECTIONS } from '$lib/data/portfolio';
 	import { portfolioState } from '$lib/state/portfolio.svelte';
 	import { animateStageEnter } from '$lib/motion/matrix';
 	import BootSequence from '$lib/components/BootSequence.svelte';
-	import SideTerminal from '$lib/components/SideTerminal.svelte';
+	import BottomTerminalDock from '$lib/components/BottomTerminalDock.svelte';
 	import MobileTerminalBar from '$lib/components/MobileTerminalBar.svelte';
 	import ProjectSheet from '$lib/components/ProjectSheet.svelte';
 	import ProfileSection from '$lib/components/sections/ProfileSection.svelte';
@@ -20,7 +18,7 @@
 	let touchStartX = 0;
 	let touchStartY = 0;
 
-	// Run GSAP matrix decode + architectural slice animation whenever active section mounts (and after boot completes)
+	// Run GSAP matrix decode + architectural slice animation only after boot sequence finishes docking.
 	$effect(() => {
 		const _idx = portfolioState.activeIndex;
 		const booting = portfolioState.isBooting;
@@ -37,7 +35,7 @@
 		};
 	});
 
-	// Also lightly re-animate inside How It Works when switching tab
+	// Re-animate active tabpanel inside How It Works when switching tabs.
 	$effect(() => {
 		const _tab = portfolioState.engineeringTab;
 		if (portfolioState.activeIndex !== 2 || portfolioState.isBooting || !stageEl) return;
@@ -97,6 +95,8 @@
 		if (e.key === 'Escape') {
 			if (portfolioState.sheetOpen) {
 				portfolioState.sheetOpen = false;
+			} else if (portfolioState.dockLogsOpen) {
+				portfolioState.dockLogsOpen = false;
 			}
 			return;
 		}
@@ -105,7 +105,6 @@
 
 		if (e.key === '/') {
 			e.preventDefault();
-			portfolioState.terminalCollapsed = false;
 			queueMicrotask(() => cliInputRef?.focus());
 			return;
 		}
@@ -156,90 +155,46 @@
 	});
 </script>
 
-<div class="h-dvh w-screen overflow-hidden flex flex-col md:flex-row bg-[var(--bg)] text-[var(--fg)]">
-	<!-- Mobile top bar -->
+<div
+	data-stage-shell
+	class="h-dvh w-screen overflow-hidden flex flex-col bg-[var(--bg)] text-[var(--fg)]"
+>
+	<!-- Mobile top collapsible terminal bar -->
 	<MobileTerminalBar part="top" />
 
-	<!-- Desktop docked left terminal rail -->
-	<SideTerminal bind:cliInputRef />
-
-	<!-- Single-Viewport Main Stage -->
+	<!-- Full-Width Single-Viewport Main Stage (blank while booting) -->
 	<main
 		class="relative flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden"
 		ontouchstart={handleTouchStart}
 		ontouchend={handleTouchEnd}
 	>
-		<!-- Compact Top Stage Telemetry Bar (desktop) -->
-		<header class="hidden md:flex h-11 shrink-0 items-center justify-between border-b border-[var(--border)] px-6 lg:px-10 font-mono text-[10.5px]">
-			<div class="flex items-center gap-3 min-w-0">
-				<span class="text-[var(--fg)] font-medium">{portfolioState.activeSection.title}</span>
-				<span class="text-[var(--fg-subtle)]">/</span>
-				<span class="text-[var(--fg-subtle)] truncate">{portfolioState.activeSection.path}</span>
-			</div>
-
-			<div class="flex items-center gap-4 shrink-0">
-				<div class="flex items-center gap-1.5" aria-hidden="true">
-					{#each SECTIONS as s, idx}
-						<button
-							type="button"
-							onclick={() => portfolioState.goTo(idx, 'click')}
-							title={s.title}
-							class="h-1 transition-all cursor-pointer {portfolioState.activeIndex === idx
-								? 'w-7 bg-[var(--fg)]'
-								: 'w-2.5 bg-[var(--border-strong)]/60 hover:bg-[var(--fg-muted)]'}"
-						></button>
-					{/each}
-				</div>
-
-				<div class="flex items-center gap-1 border-l border-[var(--border)] pl-3">
-					<button
-						type="button"
-						onclick={() => portfolioState.step(-1, 'key')}
-						disabled={portfolioState.activeIndex === 0}
-						aria-label="Previous section"
-						class="inline-flex h-6 w-6 items-center justify-center rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface)] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
-					>
-						<ChevronUp class="h-3.5 w-3.5" />
-					</button>
-					<span class="w-9 text-center text-[var(--fg-muted)]">
-						{portfolioState.activeSection.index}/0{SECTIONS.length}
-					</span>
-					<button
-						type="button"
-						onclick={() => portfolioState.step(1, 'key')}
-						disabled={portfolioState.activeIndex === SECTIONS.length - 1}
-						aria-label="Next section"
-						class="inline-flex h-6 w-6 items-center justify-center rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface)] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
-					>
-						<ChevronDown class="h-3.5 w-3.5" />
-					</button>
-				</div>
-			</div>
-		</header>
-
-		<!-- Active Section Viewport -->
 		<div
 			bind:this={stageEl}
 			data-allow-scroll="true"
-			class="flex-1 min-h-0 overflow-y-auto md:overflow-hidden pane-scroll px-5 py-6 sm:px-7 md:px-10 md:py-7 lg:px-12 lg:py-8"
+			class="flex-1 min-h-0 overflow-y-auto md:overflow-hidden pane-scroll px-5 py-6 sm:px-8 md:px-12 md:pt-10 md:pb-6 lg:px-16 lg:pt-12 lg:pb-6"
 		>
-			{#key portfolioState.activeIndex}
-				<div class="min-h-full md:h-full w-full max-w-[1220px] mx-auto flex flex-col">
-					{#if portfolioState.activeIndex === 0}
-						<ProfileSection />
-					{:else if portfolioState.activeIndex === 1}
-						<WorkSection />
-					{:else if portfolioState.activeIndex === 2}
-						<HowItWorksSection />
-					{:else if portfolioState.activeIndex === 3}
-						<BeyondSection />
-					{:else}
-						<ContactSection />
-					{/if}
-				</div>
-			{/key}
+			{#if !portfolioState.isBooting}
+				{#key portfolioState.activeIndex}
+					<div class="min-h-full md:h-full w-full max-w-[1320px] mx-auto flex flex-col">
+						{#if portfolioState.activeIndex === 0}
+							<ProfileSection />
+						{:else if portfolioState.activeIndex === 1}
+							<WorkSection />
+						{:else if portfolioState.activeIndex === 2}
+							<HowItWorksSection />
+						{:else if portfolioState.activeIndex === 3}
+							<BeyondSection />
+						{:else}
+							<ContactSection />
+						{/if}
+					</div>
+				{/key}
+			{/if}
 		</div>
 	</main>
+
+	<!-- Desktop bottom-docked terminal navbar -->
+	<BottomTerminalDock bind:cliInputRef />
 
 	<!-- Mobile bottom section switcher -->
 	<MobileTerminalBar part="bottom" />
