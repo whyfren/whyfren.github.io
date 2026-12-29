@@ -16,12 +16,12 @@
 </script>
 
 <section
-	class="h-full w-full flex flex-col justify-between gap-6 lg:gap-8"
+	class="h-full w-full flex flex-col justify-between gap-8 lg:gap-10"
 	aria-labelledby="profile-heading"
 >
-	<div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start md:pt-6 lg:pt-12">
+	<div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start md:pt-4 lg:pt-8">
 		<!-- Left: Editorial Identity -->
-		<div class="lg:col-span-7 flex flex-col gap-5 min-w-0">
+		<div class="lg:col-span-6 xl:col-span-7 flex flex-col gap-5.5 min-w-0">
 			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
 				<span data-matrix class="whitespace-nowrap">01 / PROFILE</span>
 				<span data-hairline class="hidden sm:block h-px flex-1 max-w-20 bg-[var(--border-strong)]"></span>
@@ -31,19 +31,19 @@
 			<h1
 				id="profile-heading"
 				data-matrix
-				class="font-[var(--font-display)] text-4xl sm:text-5xl xl:text-[58px] font-semibold leading-[1.03] tracking-[-0.035em] text-[var(--fg)]"
+				class="font-[var(--font-display)] text-3xl sm:text-4xl lg:text-[42px] xl:text-[52px] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--fg)]"
 			>
 				{PROFILE.headline}
 			</h1>
 
 			<p
 				data-rise
-				class="max-w-[56ch] text-[14.5px] sm:text-[15.5px] leading-[1.65] text-[var(--fg-muted)]"
+				class="max-w-[54ch] text-[14.5px] sm:text-[15.5px] leading-[1.7] text-[var(--fg-muted)]"
 			>
 				{PROFILE.bio}
 			</p>
 
-			<div data-rise class="flex flex-wrap items-center gap-2.5 pt-1">
+			<div data-rise class="flex flex-wrap items-center gap-3 pt-1.5">
 				<Button onclick={() => portfolioState.goTo(1, 'click')} size="lg">
 					<span>Explore Selected Work</span>
 					<ArrowRight class="h-3.5 w-3.5" />
@@ -67,7 +67,7 @@
 			</div>
 
 			<!-- Core Stack Strip (monochrome tags) -->
-			<div data-rise class="flex flex-wrap gap-1.5 pt-2">
+			<div data-rise class="flex flex-wrap gap-2 pt-2">
 				{#each PROFILE.coreStack as item}
 					<Badge variant="outline">{item}</Badge>
 				{/each}
@@ -75,7 +75,7 @@
 		</div>
 
 		<!-- Right: Syntax-highlighted color exception code block -->
-		<div class="lg:col-span-5 min-w-0 flex flex-col gap-3" data-slice>
+		<div class="lg:col-span-6 xl:col-span-5 min-w-0 flex flex-col gap-3" data-slice>
 			<CodeBlock
 				filename="whyfren.rs"
 				language="rust"
@@ -89,8 +89,8 @@
 	</div>
 
 	<!-- Bottom Telemetry Hairline Footer -->
-	<div class="shrink-0 pt-3">
-		<div data-hairline class="h-px w-full bg-[var(--border)] mb-3"></div>
+	<div class="shrink-0 pt-4">
+		<div data-hairline class="h-px w-full bg-[var(--border)] mb-3.5"></div>
 		<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5 font-mono text-[10.5px] text-[var(--fg-subtle)]">
 			<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
 				<span class="text-[var(--fg)]">{PROFILE.name}</span>

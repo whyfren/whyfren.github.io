@@ -25,10 +25,10 @@
 </script>
 
 <section
-	class="h-full w-full flex flex-col gap-4 min-h-0"
+	class="h-full w-full flex flex-col gap-5 lg:gap-6 min-h-0"
 	aria-labelledby="how-heading"
 >
-	<div class="flex flex-col gap-2 shrink-0">
+	<div class="flex flex-col gap-2.5 shrink-0">
 		<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
 			<span data-matrix class="whitespace-nowrap">03 / HOW IT WORKS</span>
 			<span data-hairline class="hidden sm:block h-px w-16 bg-[var(--border-strong)] shrink-0"></span>
@@ -46,7 +46,7 @@
 	<Tabs
 		bind:value={portfolioState.engineeringTab}
 		onValueChange={(v) => portfolioState.setEngineeringTab(v as EngineeringTab)}
-		class="flex-1 min-h-0 gap-4"
+		class="flex-1 min-h-0 gap-5"
 	>
 		<div class="overflow-x-auto pane-scroll shrink-0">
 			<TabsList>
@@ -57,10 +57,10 @@
 		</div>
 
 		<!-- TAB 1: ARCHITECTURE -->
-		<TabsContent value="architecture" class="overflow-y-auto pane-scroll pr-1">
-			<div class="flex flex-col gap-4" data-allow-scroll="true">
-				<div class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4" data-slice>
-					<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+		<TabsContent value="architecture" class="overflow-y-auto pane-scroll pr-1.5">
+			<div class="flex flex-col gap-5 pb-2" data-allow-scroll="true">
+				<div class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-5" data-slice>
+					<div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
 						<span class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--fg)]">
 							Diformat.id // 7-Stage AI Agent + Human-in-the-Loop OOXML Pipeline
 						</span>
@@ -141,7 +141,7 @@
 					</div>
 				</div>
 
-				<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+				<div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 					<div class="xl:col-span-8">
 						<CodeBlock
 							filename={ARCHITECTURE_SNIPPET.filename}
@@ -149,14 +149,14 @@
 							code={ARCHITECTURE_SNIPPET.code}
 						/>
 					</div>
-					<div class="xl:col-span-4 border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 flex flex-col gap-3">
+					<div class="xl:col-span-4 border border-[var(--border)] bg-[var(--surface)] rounded-xs p-5 flex flex-col gap-3.5">
 						<div class="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
 							Why OOXML directly?
 						</div>
 						<p class="text-[12.5px] leading-relaxed text-[var(--fg-muted)]">
 							Most automation exports fragile HTML or PDF. Writing OOXML with <code class="font-mono text-[11px] text-[var(--fg)]">quick-xml</code> + <code class="font-mono text-[11px] text-[var(--fg)]">zip</code> keeps Indonesian paper sizes (F4/FOLIO &amp; A4), exact twip margins, native Heading styles, and editable TOC fields intact.
 						</p>
-						<div class="font-mono text-[10.5px] text-[var(--fg-subtle)] border-t border-[var(--border)] pt-2.5">
+						<div class="font-mono text-[10.5px] text-[var(--fg-subtle)] border-t border-[var(--border)] pt-3">
 							dashed box = mandatory human gate before pipeline proceeds
 						</div>
 					</div>
@@ -165,11 +165,11 @@
 		</TabsContent>
 
 		<!-- TAB 2: ENGINEERING DECISIONS (ADRs) -->
-		<TabsContent value="decisions" class="overflow-y-auto pane-scroll pr-1">
-			<div class="flex flex-col gap-4" data-allow-scroll="true">
-				<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+		<TabsContent value="decisions" class="overflow-y-auto pane-scroll pr-1.5">
+			<div class="flex flex-col gap-5 pb-2" data-allow-scroll="true">
+				<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
 					{#each ADRS as adr}
-						<article class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 flex flex-col gap-2.5">
+						<article class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-5 flex flex-col gap-3">
 							<div class="flex items-center justify-between gap-2">
 								<Badge variant="default">{adr.id}</Badge>
 								<span class="font-mono text-[10px] text-[var(--fg-subtle)]">{adr.project}</span>
@@ -177,15 +177,15 @@
 							<h3 class="font-[var(--font-display)] text-[15px] font-semibold leading-snug text-[var(--fg)]">
 								{adr.title}
 							</h3>
-							<p class="text-[12px] leading-relaxed text-[var(--fg-muted)]">
+							<p class="text-[12.5px] leading-relaxed text-[var(--fg-muted)]">
 								<span class="font-mono text-[10px] uppercase text-[var(--fg)] mr-1">Chose:</span>
 								{adr.decision}
 							</p>
-							<p class="text-[11.5px] leading-relaxed text-[var(--fg-subtle)]">
+							<p class="text-[12px] leading-relaxed text-[var(--fg-subtle)]">
 								<span class="font-mono text-[10px] uppercase mr-1">Rejected:</span>
 								{adr.rejected}
 							</p>
-							<div class="mt-auto border-t border-[var(--border)] pt-2 font-mono text-[10.5px] text-[var(--fg)]">
+							<div class="mt-auto border-t border-[var(--border)] pt-2.5 font-mono text-[10.5px] text-[var(--fg)]">
 								→ {adr.impact}
 							</div>
 						</article>
@@ -201,10 +201,10 @@
 		</TabsContent>
 
 		<!-- TAB 3: DESIGN PHILOSOPHY -->
-		<TabsContent value="philosophy" class="overflow-y-auto pane-scroll pr-1">
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-3" data-allow-scroll="true">
+		<TabsContent value="philosophy" class="overflow-y-auto pane-scroll pr-1.5">
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-2" data-allow-scroll="true">
 				{#each PHILOSOPHY as p}
-					<article class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-5 flex flex-col gap-3">
+					<article class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-6 flex flex-col gap-3.5">
 						<div class="flex items-center justify-between">
 							<span class="font-mono text-xl font-semibold text-[var(--fg-subtle)]">{p.index}</span>
 							<span class="h-px flex-1 mx-4 bg-[var(--border)]"></span>
@@ -216,7 +216,7 @@
 							{p.title}
 						</h3>
 						<p class="text-[13px] leading-relaxed text-[var(--fg-muted)]">{p.statement}</p>
-						<div class="mt-auto border-t border-[var(--border)] pt-2.5 font-mono text-[10.5px] text-[var(--fg)]">
+						<div class="mt-auto border-t border-[var(--border)] pt-3 font-mono text-[10.5px] text-[var(--fg)]">
 							In practice: <span class="text-[var(--fg-muted)]">{p.proof}</span>
 						</div>
 					</article>
@@ -225,11 +225,11 @@
 		</TabsContent>
 
 		<!-- TAB 4: TECHNICAL EXPERIMENTS -->
-		<TabsContent value="experiments" class="overflow-y-auto pane-scroll pr-1">
-			<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start" data-allow-scroll="true">
-				<div class="xl:col-span-6 flex flex-col gap-3">
+		<TabsContent value="experiments" class="overflow-y-auto pane-scroll pr-1.5">
+			<div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start pb-2" data-allow-scroll="true">
+				<div class="xl:col-span-6 flex flex-col gap-4">
 					{#each EXPERIMENTS as exp}
-						<article class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 flex flex-col gap-2">
+						<article class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-5 flex flex-col gap-2.5">
 							<div class="flex items-center justify-between gap-2">
 								<h3 class="font-[var(--font-display)] text-[15px] font-semibold text-[var(--fg)]">
 									{exp.title}
@@ -244,20 +244,20 @@
 									<ArrowUpRight class="h-3 w-3" />
 								</a>
 							</div>
-							<div class="flex flex-wrap gap-1">
+							<div class="flex flex-wrap gap-1.5">
 								{#each exp.stack as tech}
 									<Badge variant="outline">{tech}</Badge>
 								{/each}
 							</div>
 							<p class="text-[12.5px] leading-relaxed text-[var(--fg-muted)] mt-1">{exp.summary}</p>
-							<p class="font-mono text-[10.5px] text-[var(--fg)] border-t border-[var(--border)] pt-2 mt-1">
+							<p class="font-mono text-[10.5px] text-[var(--fg)] border-t border-[var(--border)] pt-2.5 mt-1">
 								{exp.takeaway}
 							</p>
 						</article>
 					{/each}
 				</div>
 
-				<div class="xl:col-span-6 flex flex-col gap-2">
+				<div class="xl:col-span-6 flex flex-col gap-2.5">
 					{#if EXPERIMENTS[0].code}
 						<CodeBlock
 							filename={EXPERIMENTS[0].code.filename}

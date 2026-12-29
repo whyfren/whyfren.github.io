@@ -18,10 +18,10 @@
 </script>
 
 <section
-	class="h-full w-full flex flex-col justify-between gap-6"
+	class="h-full w-full flex flex-col justify-between gap-8"
 	aria-labelledby="contact-heading"
 >
-	<div class="pt-2 md:pt-6 lg:pt-10 flex flex-col gap-8 max-w-5xl">
+	<div class="pt-2 md:pt-5 lg:pt-8 flex flex-col gap-8 max-w-4xl">
 		<div class="flex flex-col gap-3">
 			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
 				<span data-matrix class="whitespace-nowrap">05 / CONTACT</span>
@@ -32,7 +32,7 @@
 			<h2
 				id="contact-heading"
 				data-matrix
-				class="font-[var(--font-display)] text-4xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.05] text-[var(--fg)]"
+				class="font-[var(--font-display)] text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--fg)]"
 			>
 				Have something interesting in mind?
 			</h2>
@@ -47,9 +47,9 @@
 			{#each CONTACTS as contact (contact.id)}
 				<div
 					data-slice
-					class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-4 px-2 border-b border-[var(--border)] hover:bg-[var(--surface)]/70 transition-colors"
+					class="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 px-3 border-b border-[var(--border)] hover:bg-[var(--surface)]/70 transition-colors"
 				>
-					<div class="flex items-baseline gap-4 min-w-0">
+					<div class="flex items-baseline gap-5 min-w-0">
 						<span class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--fg-subtle)] w-24 shrink-0">
 							{contact.label}
 						</span>
@@ -63,7 +63,7 @@
 						</div>
 					</div>
 
-					<div class="flex items-center gap-2 shrink-0 sm:pl-4 pl-28">
+					<div class="flex items-center gap-2 shrink-0 sm:pl-4 pl-[116px]">
 						{#if contact.copyValue}
 							<button
 								type="button"
@@ -84,7 +84,7 @@
 							href={contact.href}
 							target={contact.href.startsWith('mailto:') ? undefined : '_blank'}
 							rel={contact.href.startsWith('mailto:') ? undefined : 'noreferrer'}
-							class="inline-flex h-8 items-center gap-1.5 border border-[var(--fg)] bg-[var(--fg)] text-[var(--bg)] px-3 font-mono text-[10.5px] font-medium hover:opacity-88 rounded-xs transition-opacity"
+							class="inline-flex h-8 items-center gap-1.5 border border-[var(--fg)] bg-[var(--fg)] text-[var(--bg)] px-3.5 font-mono text-[10.5px] font-medium hover:opacity-88 rounded-xs transition-opacity"
 						>
 							<span>open</span>
 							<ArrowUpRight class="h-3 w-3" />
@@ -96,8 +96,8 @@
 	</div>
 
 	<!-- Footer hint -->
-	<div class="shrink-0 pt-3">
-		<div data-hairline class="h-px w-full bg-[var(--border)] mb-3"></div>
+	<div class="shrink-0 pt-4">
+		<div data-hairline class="h-px w-full bg-[var(--border)] mb-3.5"></div>
 		<div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] text-[var(--fg-subtle)]">
 			<span>Tip: type <code class="text-[var(--fg)]">copy email</code>, <code class="text-[var(--fg)]">theme</code>, or <code class="text-[var(--fg)]">replay</code> in the terminal.</span>
 			<span>whyfren.github.io · Svelte 5 · Bun · GSAP</span>

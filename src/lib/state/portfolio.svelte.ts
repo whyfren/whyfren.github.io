@@ -28,7 +28,7 @@ class PortfolioState {
 	engineeringTab = $state<EngineeringTab>('architecture');
 	theme = $state<'dark' | 'light'>('dark');
 	isBooting = $state(false);
-	dockLogsOpen = $state(false);
+	terminalCollapsed = $state(false);
 	mobileTermOpen = $state(false);
 	bootSeqId = $state(0);
 
@@ -129,7 +129,6 @@ class PortfolioState {
 			return;
 		}
 		document.documentElement.dataset.booting = '1';
-		this.dockLogsOpen = false;
 		this.mobileTermOpen = false;
 		this.bootSeqId += 1;
 		this.isBooting = true;
@@ -146,7 +145,7 @@ class PortfolioState {
 			} catch (_) {}
 		}
 		this.isBooting = false;
-		this.pushLog('sys', 'bun run dev -> docked bottom bar');
+		this.pushLog('sys', 'bun run dev -> docked left rail');
 	}
 
 	async copyEmail() {
@@ -171,20 +170,17 @@ class PortfolioState {
 		switch (cmd) {
 			case 'help':
 			case '?':
-				this.dockLogsOpen = true;
 				this.pushLog('out', 'cmds: help · ls · cd <01..05|name> · open <project>');
 				this.pushLog('out', '      tab <arch|decisions|philosophy|exp> · whoami');
 				this.pushLog('out', '      theme · replay · copy email · clear');
 				break;
 
 			case 'ls':
-				this.dockLogsOpen = true;
 				this.pushLog('out', '01_profile  02_work  03_how  04_beyond  05_contact');
 				this.pushLog('out', 'work/: diformat.id  comp.rs  oskadusi  rustyman');
 				break;
 
 			case 'whoami':
-				this.dockLogsOpen = true;
 				this.pushLog('out', 'Frentis Radytia Pratama (@whyfren) · Bekasi, ID');
 				this.pushLog('out', 'Rust · Axum · Svelte 5 · TypeScript · Bun · Godot');
 				break;
@@ -205,9 +201,7 @@ class PortfolioState {
 			case 'copy':
 				if (!arg || arg === 'email') {
 					void this.copyEmail();
-					this.dockLogsOpen = true;
 				} else {
-					this.dockLogsOpen = true;
 					this.pushLog('err', `unknown copy target: ${arg}`);
 				}
 				break;
@@ -225,7 +219,6 @@ class PortfolioState {
 				} else if (target === '05' || target === '5' || target === 'contact') {
 					this.goTo(4, 'cli');
 				} else {
-					this.dockLogsOpen = true;
 					this.pushLog('err', `cd: no such module '${arg}' (try ls)`);
 				}
 				break;
@@ -243,7 +236,6 @@ class PortfolioState {
 				if (match) {
 					this.openProject(match.id);
 				} else {
-					this.dockLogsOpen = true;
 					this.pushLog('err', `open: unknown project '${arg}' (diformat, comp.rs, oskadusi, rustyman)`);
 				}
 				break;
@@ -256,7 +248,6 @@ class PortfolioState {
 				else if (arg.startsWith('phil')) this.setEngineeringTab('philosophy', false);
 				else if (arg.startsWith('exp')) this.setEngineeringTab('experiments', false);
 				else {
-					this.dockLogsOpen = true;
 					this.pushLog('err', `tab: try arch | decisions | philosophy | exp`);
 					break;
 				}
@@ -271,7 +262,6 @@ class PortfolioState {
 				if (idx >= 0) {
 					this.goTo(idx, 'cli');
 				} else {
-					this.dockLogsOpen = true;
 					this.pushLog('err', `command not found: ${cmd} (type 'help')`);
 				}
 			}

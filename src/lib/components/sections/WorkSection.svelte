@@ -16,12 +16,12 @@
 </script>
 
 <section
-	class="h-full w-full flex flex-col gap-6"
+	class="h-full w-full flex flex-col gap-6 lg:gap-7"
 	aria-labelledby="work-heading"
 >
 	<!-- Header -->
 	<div class="flex flex-wrap items-end justify-between gap-4 shrink-0">
-		<div class="flex flex-col gap-2">
+		<div class="flex flex-col gap-2.5">
 			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
 				<span data-matrix class="whitespace-nowrap">02 / SELECTED WORK</span>
 				<span data-hairline class="hidden sm:block h-px w-16 bg-[var(--border-strong)] shrink-0"></span>
@@ -39,14 +39,14 @@
 		<button
 			type="button"
 			onclick={() => (revealColor = !revealColor)}
-			class="font-mono text-[10.5px] uppercase tracking-wider border border-[var(--border)] px-2.5 py-1 rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+			class="font-mono text-[10.5px] uppercase tracking-wider border border-[var(--border)] px-3 py-1.5 rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
 		>
 			preview: {revealColor ? 'color locked' : 'mono → hover color'}
 		</button>
 	</div>
 
 	<!-- Split Index + Live Preview Stage -->
-	<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 flex-1 min-h-0 items-start pt-2 lg:pt-4">
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 flex-1 min-h-0 items-start pt-1">
 		<!-- Left: Curated Index List -->
 		<div class="lg:col-span-5 flex flex-col min-h-0">
 			<div class="border-t border-[var(--border)]">
@@ -64,7 +64,7 @@
 								portfolioState.openProject(project.id);
 							}
 						}}
-						class="group border-b border-[var(--border)] py-4 px-3 transition-colors duration-150 cursor-pointer outline-none {active.id === project.id
+						class="group border-b border-[var(--border)] py-4 px-3.5 transition-colors duration-150 cursor-pointer outline-none {active.id === project.id
 							? 'bg-[var(--surface)]'
 							: 'hover:bg-[var(--surface)]/60'}"
 					>
@@ -82,7 +82,7 @@
 											<span class="h-1.5 w-1.5 bg-[var(--fg)] rounded-none shrink-0"></span>
 										{/if}
 									</div>
-									<p class="text-[12.5px] leading-snug text-[var(--fg-muted)] mt-1 line-clamp-2">
+									<p class="text-[12.5px] leading-relaxed text-[var(--fg-muted)] mt-1 line-clamp-2">
 										{project.tagline}
 									</p>
 								</div>
@@ -102,7 +102,7 @@
 		</div>
 
 		<!-- Right: Monochrome-to-Color Preview Showcase -->
-		<div class="lg:col-span-7 flex flex-col min-h-0 gap-3" data-slice>
+		<div class="lg:col-span-7 flex flex-col min-h-0 gap-4" data-slice>
 			<div
 				role="button"
 				tabindex="0"
@@ -113,7 +113,7 @@
 						portfolioState.openProject(active.id);
 					}
 				}}
-				class="group relative w-full aspect-[16/10] max-h-[460px] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-xs overflow-hidden bg-[var(--surface)] cursor-pointer transition-colors"
+				class="group relative w-full aspect-[16/10] max-h-[400px] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-xs overflow-hidden bg-[var(--surface)] cursor-pointer transition-colors"
 			>
 				{#if active.previewKind === 'diformat'}
 					<DiformatPreview alwaysColor={revealColor} />
@@ -129,13 +129,13 @@
 					/>
 				{/if}
 
-				<div class="pointer-events-none absolute bottom-2.5 right-2.5 border border-[var(--border-strong)] bg-[var(--bg)]/90 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-wider text-[var(--fg)] opacity-0 group-hover:opacity-100 transition-opacity">
+				<div class="pointer-events-none absolute bottom-3 right-3 border border-[var(--border-strong)] bg-[var(--bg)]/90 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-wider text-[var(--fg)] opacity-0 group-hover:opacity-100 transition-opacity">
 					open case study ↵
 				</div>
 			</div>
 
 			<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-				<div class="flex flex-wrap gap-1.5">
+				<div class="flex flex-wrap gap-2">
 					{#each active.stack.slice(0, 5) as tech}
 						<Badge variant="outline">{tech}</Badge>
 					{/each}

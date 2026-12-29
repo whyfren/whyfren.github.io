@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { ChevronDown, ChevronUp } from 'lucide-svelte';
+	import { SECTIONS } from '$lib/data/portfolio';
 	import { portfolioState } from '$lib/state/portfolio.svelte';
 	import { animateStageEnter } from '$lib/motion/matrix';
 	import BootSequence from '$lib/components/BootSequence.svelte';
-	import BottomTerminalDock from '$lib/components/BottomTerminalDock.svelte';
+	import SideTerminal from '$lib/components/SideTerminal.svelte';
 	import MobileTerminalBar from '$lib/components/MobileTerminalBar.svelte';
 	import ProjectSheet from '$lib/components/ProjectSheet.svelte';
 	import ProfileSection from '$lib/components/sections/ProfileSection.svelte';
@@ -18,7 +20,7 @@
 	let touchStartX = 0;
 	let touchStartY = 0;
 
-	// Run GSAP matrix decode + architectural slice animation only after boot sequence finishes docking.
+	// Run GSAP matrix decode + architectural slice animation only after boot finishes docking.
 	$effect(() => {
 		const _idx = portfolioState.activeIndex;
 		const booting = portfolioState.isBooting;
@@ -95,8 +97,6 @@
 		if (e.key === 'Escape') {
 			if (portfolioState.sheetOpen) {
 				portfolioState.sheetOpen = false;
-			} else if (portfolioState.dockLogsOpen) {
-				portfolioState.dockLogsOpen = false;
 			}
 			return;
 		}
@@ -105,6 +105,7 @@
 
 		if (e.key === '/') {
 			e.preventDefault();
+			portfolioState.terminalCollapsed = false;
 			queueMicrotask(() => cliInputRef?.focus());
 			return;
 		}
@@ -157,25 +158,29 @@
 
 <div
 	data-stage-shell
-	class="h-dvh w-screen overflow-hidden flex flex-col bg-[var(--bg)] text-[var(--fg)]"
+	class="h-dvh w-screen overflow-hidden flex flex-col md:flex-row bg-[var(--bg)] text-[var(--fg)]"
 >
 	<!-- Mobile top collapsible terminal bar -->
 	<MobileTerminalBar part="top" />
 
-	<!-- Full-Width Single-Viewport Main Stage (blank while booting) -->
+	<!-- Desktop docked left terminal rail -->
+	<SideTerminal bind:cliInputRef />
+
+	<!-- Single-Viewport Main Stage (blank while booting) -->
 	<main
 		class="relative flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden"
 		ontouchstart={handleTouchStart}
 		ontouchend={handleTouchEnd}
 	>
+		<!-- Active Section Viewport -->
 		<div
 			bind:this={stageEl}
 			data-allow-scroll="true"
-			class="flex-1 min-h-0 overflow-y-auto md:overflow-hidden pane-scroll px-5 py-6 sm:px-8 md:px-12 md:pt-10 md:pb-6 lg:px-16 lg:pt-12 lg:pb-6"
+			class="flex-1 min-h-0 overflow-y-auto md:overflow-hidden pane-scroll px-6 py-6 sm:px-8 md:px-10 md:pt-9 md:pb-6 lg:px-14 lg:pt-11 lg:pb-7 xl:px-16"
 		>
 			{#if !portfolioState.isBooting}
 				{#key portfolioState.activeIndex}
-					<div class="min-h-full md:h-full w-full max-w-[1320px] mx-auto flex flex-col">
+					<div class="min-h-full md:h-full w-full max-w-[1160px] mx-auto flex flex-col">
 						{#if portfolioState.activeIndex === 0}
 							<ProfileSection />
 						{:else if portfolioState.activeIndex === 1}
@@ -191,10 +196,56 @@
 				{/key}
 			{/if}
 		</div>
-	</main>
 
-	<!-- Desktop bottom-docked terminal navbar -->
-	<BottomTerminalDock bind:cliInputRef />
+		<!-- Bottom Stage Telemetry Dock (desktop, moved from top) -->
+		<footer class="hidden md:flex h-12 shrink-0 items-center justify-between border-t border-[var(--border)] bg-[var(--bg)] px-6 md:px-10 lg:px-14 xl:px-16 font-mono text-[10.5px]">
+			<div class="flex items-center gap-3 min-w-0">
+				<span class="text-[var(--fg)] font-medium">{portfolioState.activeSection.title}</span>
+				<span class="text-[var(--fg-subtle)]">/</span>
+				<span class="text-[var(--fg-subtle)] truncate">{portfolioState.activeSection.path}</span>
+			</div>
+
+			<div class="flex items-center gap-4 shrink-0">
+				<div class="flex items-center gap-1.5" aria-label="Section progress">
+					{#each SECTIONS as s, idx}
+						<button
+							type="button"
+							onclick={() => portfolioState.goTo(idx, 'click')}
+							title={s.title}
+							aria-label={`Go to ${s.title}`}
+							class="h-1 transition-all cursor-pointer {portfolioState.activeIndex === idx
+								? 'w-7 bg-[var(--fg)]'
+								: 'w-2.5 bg-[var(--border-strong)]/60 hover:bg-[var(--fg-muted)]'}"
+						></button>
+					{/each}
+				</div>
+
+				<div class="flex items-center gap-1 border-l border-[var(--border)] pl-3">
+					<button
+						type="button"
+						onclick={() => portfolioState.step(-1, 'key')}
+						disabled={portfolioState.activeIndex === 0}
+						aria-label="Previous section"
+						class="inline-flex h-6 w-6 items-center justify-center rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface)] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
+					>
+						<ChevronUp class="h-3.5 w-3.5" />
+					</button>
+					<span class="w-9 text-center text-[var(--fg-muted)]">
+						{portfolioState.activeSection.index}/0{SECTIONS.length}
+					</span>
+					<button
+						type="button"
+						onclick={() => portfolioState.step(1, 'key')}
+						disabled={portfolioState.activeIndex === SECTIONS.length - 1}
+						aria-label="Next section"
+						class="inline-flex h-6 w-6 items-center justify-center rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--surface)] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
+					>
+						<ChevronDown class="h-3.5 w-3.5" />
+					</button>
+				</div>
+			</div>
+		</footer>
+	</main>
 
 	<!-- Mobile bottom section switcher -->
 	<MobileTerminalBar part="bottom" />

@@ -48,13 +48,13 @@
 
 		const isDesktop = window.innerWidth >= 768;
 		const targetEl = document.querySelector<HTMLElement>(
-			isDesktop ? '[data-bottom-terminal]' : '[data-mobile-terminal]'
+			isDesktop ? '[data-side-terminal]' : '[data-mobile-terminal]'
 		);
 		const targetRect = targetEl?.getBoundingClientRect() ?? {
 			left: 0,
-			top: isDesktop ? window.innerHeight - 54 : 0,
-			width: window.innerWidth,
-			height: isDesktop ? 54 : 48
+			top: 0,
+			width: isDesktop ? 264 : window.innerWidth,
+			height: isDesktop ? window.innerHeight : 48
 		};
 
 		const currentRect = boxEl.getBoundingClientRect();
