@@ -25,7 +25,7 @@
 </script>
 
 <section
-	class="h-full w-full flex flex-col gap-5 lg:gap-6 min-h-0"
+	class="flex-1 w-full flex flex-col gap-5 lg:gap-6 pb-12 md:pb-16"
 	aria-labelledby="how-heading"
 >
 	<div class="flex flex-col gap-2.5 shrink-0">
@@ -46,9 +46,9 @@
 	<Tabs
 		bind:value={portfolioState.engineeringTab}
 		onValueChange={(v) => portfolioState.setEngineeringTab(v as EngineeringTab)}
-		class="flex-1 min-h-0 gap-5"
+		class="gap-5"
 	>
-		<div class="shrink-0">
+		<div data-rise class="shrink-0">
 			<TabsList>
 				{#each tabs as t}
 					<TabsTrigger value={t.id}>{t.label}</TabsTrigger>
@@ -56,10 +56,9 @@
 			</TabsList>
 		</div>
 
-		<div class="relative flex-1 min-h-0 flex flex-col">
 		<!-- TAB 1: ARCHITECTURE -->
-		<TabsContent value="architecture" class="overflow-y-auto pane-scroll pr-1.5">
-			<div class="flex flex-col gap-4 pb-8" data-allow-scroll="true">
+		<TabsContent value="architecture">
+			<div class="flex flex-col gap-4">
 				<div class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 xl:p-5" data-slice>
 					<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
 						<span class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--fg)]">
@@ -143,14 +142,14 @@
 				</div>
 
 				<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-					<div class="xl:col-span-8">
+					<div class="xl:col-span-8" data-slice>
 						<CodeBlock
 							filename={ARCHITECTURE_SNIPPET.filename}
 							language={ARCHITECTURE_SNIPPET.language}
 							code={ARCHITECTURE_SNIPPET.code}
 						/>
 					</div>
-					<div class="xl:col-span-4 border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 xl:p-5 flex flex-col gap-3">
+					<div data-slice class="xl:col-span-4 border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 xl:p-5 flex flex-col gap-3">
 						<div class="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
 							Why OOXML directly?
 						</div>
@@ -166,11 +165,11 @@
 		</TabsContent>
 
 		<!-- TAB 2: ENGINEERING DECISIONS (ADRs) -->
-		<TabsContent value="decisions" class="overflow-y-auto pane-scroll pr-1.5">
-			<div class="flex flex-col gap-4 pb-8" data-allow-scroll="true">
+		<TabsContent value="decisions">
+			<div class="flex flex-col gap-4">
 				<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
 					{#each ADRS as adr}
-						<article class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 xl:p-5 flex flex-col gap-2.5">
+						<article data-slice class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 xl:p-5 flex flex-col gap-2.5">
 							<div class="flex items-center justify-between gap-2">
 								<Badge variant="default">{adr.id}</Badge>
 								<span class="font-mono text-[10px] text-[var(--fg-subtle)]">{adr.project}</span>
@@ -193,19 +192,21 @@
 					{/each}
 				</div>
 
-				<CodeBlock
-					filename={COMP_RS_SNIPPET.filename}
-					language={COMP_RS_SNIPPET.language}
-					code={COMP_RS_SNIPPET.code}
-				/>
+				<div data-slice>
+					<CodeBlock
+						filename={COMP_RS_SNIPPET.filename}
+						language={COMP_RS_SNIPPET.language}
+						code={COMP_RS_SNIPPET.code}
+					/>
+				</div>
 			</div>
 		</TabsContent>
 
 		<!-- TAB 3: DESIGN PHILOSOPHY -->
-		<TabsContent value="philosophy" class="overflow-y-auto pane-scroll pr-1.5">
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-8" data-allow-scroll="true">
+		<TabsContent value="philosophy">
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 				{#each PHILOSOPHY as p}
-					<article class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-6 flex flex-col gap-3.5">
+					<article data-slice class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-6 flex flex-col gap-3.5">
 						<div class="flex items-center justify-between">
 							<span class="font-mono text-xl font-semibold text-[var(--fg-subtle)]">{p.index}</span>
 							<span class="h-px flex-1 mx-4 bg-[var(--border)]"></span>
@@ -226,11 +227,11 @@
 		</TabsContent>
 
 		<!-- TAB 4: TECHNICAL EXPERIMENTS -->
-		<TabsContent value="experiments" class="overflow-y-auto pane-scroll pr-1.5">
-			<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start pb-8" data-allow-scroll="true">
+		<TabsContent value="experiments">
+			<div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 				<div class="xl:col-span-6 flex flex-col gap-4">
 					{#each EXPERIMENTS as exp}
-						<article class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 xl:p-5 flex flex-col gap-2.5">
+						<article data-slice class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-4 xl:p-5 flex flex-col gap-2.5">
 							<div class="flex items-center justify-between gap-2">
 								<h3 class="font-[var(--font-display)] text-[15px] font-semibold text-[var(--fg)]">
 									{exp.title}
@@ -258,7 +259,7 @@
 					{/each}
 				</div>
 
-				<div class="xl:col-span-6 flex flex-col gap-2.5">
+				<div class="xl:col-span-6 flex flex-col gap-2.5" data-slice>
 					{#if EXPERIMENTS[0].code}
 						<CodeBlock
 							filename={EXPERIMENTS[0].code.filename}
@@ -272,12 +273,5 @@
 				</div>
 			</div>
 		</TabsContent>
-
-			<!-- Subtle monochrome bottom fade scroll cue -->
-			<div
-				aria-hidden="true"
-				class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/75 to-transparent"
-			></div>
-		</div>
 	</Tabs>
 </section>

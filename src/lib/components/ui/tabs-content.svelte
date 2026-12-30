@@ -6,6 +6,6 @@
 </script>
 
 <TabsPrimitive.Content
-	class={cn('focus-visible:outline-none min-h-0 flex-1', className)}
+	class={cn('focus-visible:outline-none', className)}
 	{...rest}
 />

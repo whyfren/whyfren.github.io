@@ -5,6 +5,7 @@
 	import { portfolioState } from '$lib/state/portfolio.svelte';
 	import { animateStageEnter } from '$lib/motion/matrix';
 	import BootSequence from '$lib/components/BootSequence.svelte';
+	import AsciiHoldOverlay from '$lib/components/AsciiHoldOverlay.svelte';
 	import SideTerminal from '$lib/components/SideTerminal.svelte';
 	import MobileTerminalBar from '$lib/components/MobileTerminalBar.svelte';
 	import ProjectSheet from '$lib/components/ProjectSheet.svelte';
@@ -16,19 +17,84 @@
 
 	let stageEl: HTMLElement | undefined = $state();
 	let cliInputRef: HTMLInputElement | undefined = $state();
-	let lastWheelTs = 0;
+	let holdProgress = $state(0);
+	let holdDirection = $state<'next' | 'prev' | null>(null);
+	let holdSnapping = $state(false);
+	let holdTargetLabel = $derived.by(() => {
+		if (!holdDirection) return '';
+		const targetIdx =
+			holdDirection === 'next' ? portfolioState.activeIndex + 1 : portfolioState.activeIndex - 1;
+		const sec = SECTIONS[targetIdx];
+		return sec ? sec.title.toUpperCase() : '';
+	});
+
+	let lastHoldInputTs = 0;
+	let lastStageScrollTs = 0;
+	let snapCooldownUntil = 0;
+	let decayRaf = 0;
+	let decayLastTs = 0;
+	let snapTimer: ReturnType<typeof setTimeout> | undefined;
+	let lastAnimatedTab = portfolioState.engineeringTab;
 	let touchStartX = 0;
 	let touchStartY = 0;
 
+	function stopDecayLoop() {
+		if (decayRaf) {
+			cancelAnimationFrame(decayRaf);
+			decayRaf = 0;
+		}
+		decayLastTs = 0;
+	}
+
+	function resetHold() {
+		stopDecayLoop();
+		holdProgress = 0;
+		holdDirection = null;
+	}
+
+	function startDecayLoop() {
+		if (decayRaf) return;
+		decayLastTs = performance.now();
+		const step = (now: number) => {
+			decayRaf = 0;
+			if (holdSnapping) return;
+
+			const dtSec = Math.min(0.08, Math.max(0.008, (now - decayLastTs) / 1000));
+			decayLastTs = now;
+
+			if (Date.now() - lastHoldInputTs > 150) {
+				const nextVal = Math.max(0, holdProgress - 1.35 * dtSec);
+				holdProgress = nextVal;
+				if (nextVal <= 0.001) {
+					holdProgress = 0;
+					holdDirection = null;
+					decayLastTs = 0;
+					return;
+				}
+			}
+
+			decayRaf = requestAnimationFrame(step);
+		};
+		decayRaf = requestAnimationFrame(step);
+	}
+
 	// Run GSAP matrix decode + architectural slice animation only after boot finishes docking.
+	// Always reset scrollTop to 0 when switching sections (mobile swipe, desktop wheel, keys, CLI).
 	$effect(() => {
 		const _idx = portfolioState.activeIndex;
 		const booting = portfolioState.isBooting;
 		const el = stageEl;
+		if (!holdSnapping) {
+			resetHold();
+		}
+		if (el) {
+			el.scrollTop = 0;
+		}
 		if (booting || !el) return;
 
 		let cleanup: (() => void) | undefined;
 		const raf = requestAnimationFrame(() => {
+			el.scrollTop = 0;
 			cleanup = animateStageEnter(el);
 		});
 		return () => {
@@ -37,15 +103,21 @@
 		};
 	});
 
-	// Re-animate active tabpanel inside How It Works when switching tabs.
+	// Re-animate active tabpanel inside How It Works only when switching tabs.
 	$effect(() => {
-		const _tab = portfolioState.engineeringTab;
+		const tab = portfolioState.engineeringTab;
 		if (portfolioState.activeIndex !== 2 || portfolioState.isBooting || !stageEl) return;
+		if (tab === lastAnimatedTab) return;
+		lastAnimatedTab = tab;
+
+		if (stageEl.scrollTop > 0) {
+			stageEl.scrollTop = 0;
+		}
 		const contentEl = stageEl.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
 		if (!contentEl) return;
 		let cleanup: (() => void) | undefined;
 		const raf = requestAnimationFrame(() => {
-			cleanup = animateStageEnter(contentEl);
+			cleanup = animateStageEnter(contentEl, { compact: true });
 		});
 		return () => {
 			cancelAnimationFrame(raf);
@@ -75,16 +147,74 @@
 	function handleWheel(e: WheelEvent) {
 		if (window.innerWidth < 768) return;
 		if (portfolioState.isBooting || portfolioState.sheetOpen) return;
-		if (Math.abs(e.deltaY) < 32 && Math.abs(e.deltaX) < 32) return;
+		if (e.target instanceof Element && e.target.closest('[data-side-terminal]')) return;
 
-		const dominant = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-		if (canInnerScroll(e.target, dominant)) return;
+		const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+		const normalized = e.deltaMode === 1 ? raw * 32 : e.deltaMode === 2 ? raw * 300 : raw;
+		if (Math.abs(normalized) < 4) return;
 
-		const now = Date.now();
-		if (now - lastWheelTs < 650) return;
-		lastWheelTs = now;
+		if (Date.now() < snapCooldownUntil || holdSnapping) return;
 
-		portfolioState.step(dominant > 0 ? 1 : -1, 'wheel');
+		if (canInnerScroll(e.target, normalized)) {
+			if (holdProgress > 0 || holdDirection !== null) {
+				resetHold();
+			}
+			return;
+		}
+
+		const dir: 'next' | 'prev' = normalized > 0 ? 'next' : 'prev';
+		if (
+			(dir === 'next' && portfolioState.activeIndex >= SECTIONS.length - 1) ||
+			(dir === 'prev' && portfolioState.activeIndex <= 0)
+		) {
+			if (holdProgress > 0 || holdDirection !== null) {
+				resetHold();
+			}
+			return;
+		}
+
+		// Grace window so scroll inertia reaching the edge of a long page does not immediately trigger hold.
+		if (
+			holdProgress === 0 &&
+			stageEl &&
+			stageEl.scrollHeight > stageEl.clientHeight + 2 &&
+			Date.now() - lastStageScrollTs < 140
+		) {
+			return;
+		}
+
+		if (holdDirection && holdDirection !== dir) {
+			const reduced = Math.max(0, holdProgress - 0.16);
+			holdProgress = reduced;
+			lastHoldInputTs = Date.now();
+			if (reduced === 0) {
+				holdDirection = null;
+				stopDecayLoop();
+			}
+			return;
+		}
+
+		const clamped = Math.min(80, Math.abs(normalized));
+		const increment = Math.min(0.115, clamped / 740);
+		holdDirection = dir;
+		lastHoldInputTs = Date.now();
+		holdProgress = Math.min(1, holdProgress + increment);
+
+		if (holdProgress >= 1) {
+			stopDecayLoop();
+			holdSnapping = true;
+			snapCooldownUntil = Date.now() + 780;
+			portfolioState.step(dir === 'next' ? 1 : -1, 'wheel');
+			if (snapTimer) clearTimeout(snapTimer);
+			snapTimer = setTimeout(() => {
+				holdSnapping = false;
+				holdProgress = 0;
+				holdDirection = null;
+				snapTimer = undefined;
+			}, 220);
+		} else {
+			startDecayLoop();
+		}
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
@@ -141,6 +271,9 @@
 		const dy = e.changedTouches[0].clientY - touchStartY;
 		if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
 			portfolioState.step(dx < 0 ? 1 : -1, 'wheel');
+			if (stageEl) {
+				stageEl.scrollTop = 0;
+			}
 		}
 	}
 
@@ -152,6 +285,8 @@
 		return () => {
 			window.removeEventListener('wheel', handleWheel);
 			window.removeEventListener('keydown', handleKeydown);
+			stopDecayLoop();
+			if (snapTimer) clearTimeout(snapTimer);
 		};
 	});
 </script>
@@ -172,29 +307,39 @@
 		ontouchstart={handleTouchStart}
 		ontouchend={handleTouchEnd}
 	>
-		<!-- Active Section Viewport -->
-		<div
-			bind:this={stageEl}
-			data-allow-scroll="true"
-			class="flex-1 min-h-0 overflow-y-auto pane-scroll px-6 py-6 sm:px-8 md:px-10 md:pt-7 md:pb-5 lg:px-14 lg:pt-8 lg:pb-5 xl:px-16 xl:pt-11 xl:pb-7"
-		>
-			{#if !portfolioState.isBooting}
-				{#key portfolioState.activeIndex}
-					<div class="min-h-full md:h-full w-full max-w-[1160px] mx-auto flex flex-col">
-						{#if portfolioState.activeIndex === 0}
-							<ProfileSection />
-						{:else if portfolioState.activeIndex === 1}
-							<WorkSection />
-						{:else if portfolioState.activeIndex === 2}
-							<HowItWorksSection />
-						{:else if portfolioState.activeIndex === 3}
-							<BeyondSection />
-						{:else}
-							<ContactSection />
-						{/if}
-					</div>
-				{/key}
-			{/if}
+		<!-- Active Section Viewport + Desktop ASCII Scroll-Hold Overlay -->
+		<div class="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+			<div
+				bind:this={stageEl}
+				data-allow-scroll="true"
+				onscroll={() => (lastStageScrollTs = Date.now())}
+				class="flex-1 min-h-0 overflow-y-auto pane-scroll px-6 py-6 sm:px-8 md:px-10 md:pt-7 md:pb-5 lg:px-14 lg:pt-8 lg:pb-5 xl:px-16 xl:pt-11 xl:pb-7"
+			>
+				{#if !portfolioState.isBooting}
+					{#key portfolioState.activeIndex}
+						<div class="min-h-full w-full max-w-[1160px] mx-auto flex flex-col">
+							{#if portfolioState.activeIndex === 0}
+								<ProfileSection />
+							{:else if portfolioState.activeIndex === 1}
+								<WorkSection />
+							{:else if portfolioState.activeIndex === 2}
+								<HowItWorksSection />
+							{:else if portfolioState.activeIndex === 3}
+								<BeyondSection />
+							{:else}
+								<ContactSection />
+							{/if}
+						</div>
+					{/key}
+				{/if}
+			</div>
+
+			<AsciiHoldOverlay
+				progress={holdProgress}
+				direction={holdDirection}
+				targetLabel={holdTargetLabel}
+				snapping={holdSnapping}
+			/>
 		</div>
 
 		<!-- Bottom Stage Telemetry Dock (desktop, moved from top) -->

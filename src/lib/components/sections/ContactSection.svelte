@@ -18,7 +18,7 @@
 </script>
 
 <section
-	class="h-full w-full flex flex-col justify-between gap-8"
+	class="flex-1 w-full flex flex-col justify-between gap-8 pb-14 sm:pb-16 md:pb-20"
 	aria-labelledby="contact-heading"
 >
 	<div class="pt-2 md:pt-5 lg:pt-8 flex flex-col gap-8 max-w-4xl">
@@ -98,7 +98,7 @@
 	<!-- Footer hint -->
 	<div class="shrink-0 pt-4">
 		<div data-hairline class="h-px w-full bg-[var(--border)] mb-3.5"></div>
-		<div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] text-[var(--fg-subtle)]">
+		<div data-rise class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] text-[var(--fg-subtle)]">
 			<span>Tip: type <code class="text-[var(--fg)]">copy email</code>, <code class="text-[var(--fg)]">theme</code>, or <code class="text-[var(--fg)]">replay</code> in the terminal.</span>
 			<span>whyfren.github.io · Svelte 5 · Bun · GSAP</span>
 		</div>

@@ -16,7 +16,7 @@
 </script>
 
 <section
-	class="h-full w-full flex flex-col gap-6 lg:gap-7"
+	class="flex-1 w-full flex flex-col gap-6 lg:gap-7 pb-14 sm:pb-16 md:pb-20"
 	aria-labelledby="work-heading"
 >
 	<!-- Header -->
@@ -38,6 +38,7 @@
 
 		<button
 			type="button"
+			data-rise
 			onclick={() => (revealColor = !revealColor)}
 			class="font-mono text-[10.5px] uppercase tracking-wider border border-[var(--border)] px-3 py-1.5 rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
 		>

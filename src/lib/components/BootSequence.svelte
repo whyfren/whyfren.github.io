@@ -112,14 +112,7 @@
 		};
 		window.addEventListener('keydown', handleKey);
 
-		// 0–420ms: pure blank obsidian screen.
-		timers.push(
-			setTimeout(() => {
-				if (!aborted) showSkip = true;
-			}, 420)
-		);
-
-		// 580ms: reveal minimal terminal frame centered on blank canvas.
+		// 140ms: reveal minimal terminal frame centered on blank canvas.
 		timers.push(
 			setTimeout(() => {
 				if (aborted) return;
@@ -129,40 +122,47 @@
 						gsap.fromTo(
 							boxEl,
 							{ opacity: 0, scale: 0.985 },
-							{ opacity: 1, scale: 1, duration: 0.34, ease: 'power2.out' }
+							{ opacity: 1, scale: 1, duration: 0.16, ease: 'power2.out' }
 						);
 					}
 				});
-			}, 580)
+			}, 140)
 		);
 
-		// 960ms: deliberately type "bun run dev" (105–145ms per character).
+		// 260ms: show skip button and deliberately type "bun run dev" (~1.06s total typing + Enter).
+		const charDelays = [88, 76, 94, 145, 86, 78, 92, 150, 90, 80, 85];
+		// Realistic non-uniform gaps after Enter: echo, Vite cold start, stdout flush, module mount.
+		const lineOffsets = [45, 275, 325, 520];
 		let charIdx = 0;
+
 		timers.push(
 			setTimeout(() => {
+				if (aborted) return;
+				showSkip = true;
 				const typeNext = () => {
 					if (aborted) return;
 					if (charIdx < commandText.length) {
-						typed += commandText[charIdx++];
-						const delay = commandText[charIdx - 1] === ' ' ? 170 : 105 + Math.random() * 40;
+						typed += commandText[charIdx];
+						const delay = charDelays[charIdx] ?? 90;
+						charIdx += 1;
 						timers.push(setTimeout(typeNext, delay));
 					} else {
-						// Stream boot lines at readable 240ms intervals, hold 540ms, then dock over 1.05s.
+						// Stream boot lines fast with noticeable varied delays, hold 160ms, then dock.
 						bootLines.forEach((line, i) => {
 							timers.push(
 								setTimeout(() => {
 									if (aborted) return;
 									showLines = [...showLines, line];
 									if (i === bootLines.length - 1) {
-										timers.push(setTimeout(startDockAnimation, 540));
+										timers.push(setTimeout(startDockAnimation, 160));
 									}
-								}, 240 + i * 240)
+								}, lineOffsets[i] ?? 200)
 							);
 						});
 					}
 				};
 				typeNext();
-			}, 960)
+			}, 260)
 		);
 
 		return () => {
