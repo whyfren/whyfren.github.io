@@ -7,7 +7,7 @@
 
 <TabsPrimitive.List
 	class={cn(
-		'inline-flex items-center gap-1 border border-[var(--border)] bg-[var(--surface)] p-1 rounded-xs',
+		'w-full sm:w-auto grid grid-cols-4 sm:inline-flex items-center gap-1 border border-[var(--border)] bg-[var(--surface)] p-1 rounded-xs',
 		className
 	)}
 	{...rest}

@@ -16,10 +16,10 @@
 </script>
 
 <section
-	class="h-full w-full flex flex-col justify-between gap-8 lg:gap-10"
+	class="h-full w-full flex flex-col justify-between gap-6 xl:gap-10"
 	aria-labelledby="profile-heading"
 >
-	<div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start md:pt-4 lg:pt-8">
+	<div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-12 items-start lg:items-center md:pt-2 lg:pt-0">
 		<!-- Left: Editorial Identity -->
 		<div class="lg:col-span-6 xl:col-span-7 flex flex-col gap-5.5 min-w-0">
 			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">

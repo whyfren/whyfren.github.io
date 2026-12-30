@@ -47,14 +47,14 @@
 			{#each CONTACTS as contact (contact.id)}
 				<div
 					data-slice
-					class="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 px-3 border-b border-[var(--border)] hover:bg-[var(--surface)]/70 transition-colors"
+					class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 py-4 px-2 sm:px-3 border-b border-[var(--border)] hover:bg-[var(--surface)]/70 transition-colors"
 				>
-					<div class="flex items-baseline gap-5 min-w-0">
-						<span class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--fg-subtle)] w-24 shrink-0">
+					<div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-5 min-w-0">
+						<span class="font-mono text-[10.5px] uppercase tracking-wider text-[var(--fg-subtle)] sm:w-24 shrink-0">
 							{contact.label}
 						</span>
 						<div class="min-w-0">
-							<div class="font-[var(--font-display)] text-base sm:text-lg font-medium text-[var(--fg)] truncate">
+							<div class="font-[var(--font-display)] text-[15px] sm:text-lg font-medium text-[var(--fg)] break-all sm:break-normal sm:truncate">
 								{contact.handle}
 							</div>
 							<div class="font-mono text-[10.5px] text-[var(--fg-subtle)] mt-0.5">
@@ -63,7 +63,7 @@
 						</div>
 					</div>
 
-					<div class="flex items-center gap-2 shrink-0 sm:pl-4 pl-[116px]">
+					<div class="flex items-center gap-2 shrink-0 pl-0 sm:pl-4">
 						{#if contact.copyValue}
 							<button
 								type="button"

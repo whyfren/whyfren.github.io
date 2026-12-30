@@ -34,7 +34,7 @@ class PortfolioState {
 
 	private logSeq = 1;
 	logs = $state<LogEntry[]>([
-		{ id: 0, kind: 'sys', text: 'bun v1.2.14 · svelte 5 · gsap ready', time: '00:00' }
+		{ id: 0, kind: 'sys', text: 'bun 1.2 · svelte 5 · gsap ready', time: '00:00' }
 	]);
 
 	get activeSection() {

@@ -41,7 +41,7 @@
 			onclick={() => (revealColor = !revealColor)}
 			class="font-mono text-[10.5px] uppercase tracking-wider border border-[var(--border)] px-3 py-1.5 rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
 		>
-			preview: {revealColor ? 'color locked' : 'mono → hover color'}
+			preview: {revealColor ? 'color locked' : 'mono → '}{#if !revealColor}<span class="lg:hidden">tap</span><span class="hidden lg:inline">hover</span> color{/if}
 		</button>
 	</div>
 
@@ -113,7 +113,7 @@
 						portfolioState.openProject(active.id);
 					}
 				}}
-				class="group relative w-full aspect-[16/10] max-h-[400px] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-xs overflow-hidden bg-[var(--surface)] cursor-pointer transition-colors"
+				class="group relative w-full aspect-[16/10] min-h-[260px] max-h-[400px] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-xs overflow-hidden bg-[var(--surface)] cursor-pointer transition-colors"
 			>
 				{#if active.previewKind === 'diformat'}
 					<DiformatPreview alwaysColor={revealColor} />

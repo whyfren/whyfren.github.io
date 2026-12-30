@@ -256,7 +256,7 @@
 					class="w-full bg-transparent font-mono text-[11px] text-[var(--fg)] placeholder:text-[var(--fg-subtle)]/70 focus:outline-none"
 				/>
 			</form>
-			<div class="mt-2 flex items-center justify-between font-mono text-[9.5px] text-[var(--fg-subtle)]">
+			<div class="mt-2 flex items-center justify-between font-mono text-[9.5px] text-[var(--fg-muted)]/80">
 				<span>wheel / ↑↓ / 1-5</span>
 				<span>press / for cli</span>
 			</div>

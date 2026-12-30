@@ -61,7 +61,7 @@
 		</button>
 	</div>
 
-	<div class="overflow-x-auto overflow-y-auto pane-scroll p-3.5 text-[11.5px] leading-[1.6] font-mono" data-allow-scroll="true">
-		<pre class="m-0 font-mono"><code>{#each lines as line, idx}<div class="flex">{#if showLineNumbers}<span class="select-none w-7 pr-3 text-right text-[var(--fg-subtle)]/65 shrink-0">{idx + 1}</span>{/if}<span class="whitespace-pre">{#each tokenizeCode(line, language) as tok}<span class={`tok-${tok.kind}`}>{tok.value}</span>{/each}{line === '' ? ' ' : ''}</span></div>{/each}</code></pre>
+	<div class="overflow-x-auto overflow-y-auto pane-scroll p-2.5 sm:p-3 xl:p-3.5 text-[10.5px] xl:text-[11.5px] leading-[1.58] font-mono" data-allow-scroll="true">
+		<pre class="m-0 font-mono"><code>{#each lines as line, idx}<div class="flex">{#if showLineNumbers}<span class="select-none w-6 pr-2.5 text-right text-[var(--fg-subtle)]/65 shrink-0">{idx + 1}</span>{/if}<span class="whitespace-pre">{#each tokenizeCode(line, language) as tok}<span class={`tok-${tok.kind}`}>{tok.value}</span>{/each}{line === '' ? ' ' : ''}</span></div>{/each}</code></pre>
 	</div>
 </div>

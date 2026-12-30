@@ -176,7 +176,7 @@
 		<div
 			bind:this={stageEl}
 			data-allow-scroll="true"
-			class="flex-1 min-h-0 overflow-y-auto md:overflow-hidden pane-scroll px-6 py-6 sm:px-8 md:px-10 md:pt-9 md:pb-6 lg:px-14 lg:pt-11 lg:pb-7 xl:px-16"
+			class="flex-1 min-h-0 overflow-y-auto pane-scroll px-6 py-6 sm:px-8 md:px-10 md:pt-7 md:pb-5 lg:px-14 lg:pt-8 lg:pb-5 xl:px-16 xl:pt-11 xl:pb-7"
 		>
 			{#if !portfolioState.isBooting}
 				{#key portfolioState.activeIndex}

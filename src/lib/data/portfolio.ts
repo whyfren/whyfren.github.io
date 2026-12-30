@@ -171,14 +171,14 @@ pub struct Engineer {
     pub shipped: [&'static str; 4],
 }
 
-pub const FRENTIS: Engineer = Engineer {
+const FRENTIS: Engineer = Engineer {
     name: "Frentis Radytia Pratama",
     handle: "@whyfren",
-    base: "Bekasi, ID · SMKN 2 Bekasi (RPL)",
+    base: "Bekasi, ID (SMKN 2 RPL)",
     focus: [
         "Rust + Axum backends",
-        "Pure-Rust CLI & OOXML engines",
-        "Svelte 5 + TypeScript + Bun",
+        "Pure-Rust CLI & OOXML",
+        "Svelte 5 + TS + Bun",
         "Godot 2D & WebAssembly",
     ],
     shipped: [
