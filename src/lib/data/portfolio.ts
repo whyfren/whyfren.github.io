@@ -44,6 +44,12 @@ export interface ProjectItem {
 	metrics: ProjectMetric[];
 	links: ProjectLink[];
 	previewKind: 'diformat' | 'oskadusi' | 'screenshots';
+	logo?: {
+		light: string;
+		dark?: string;
+		alt: string;
+		frameBg?: string;
+	};
 	screenshots?: ProjectScreenshot[];
 	codeSnippet?: {
 		filename: string;
@@ -219,9 +225,15 @@ export const PROJECTS: ProjectItem[] = [
 		],
 		links: [
 			{ label: 'Live Site', href: 'https://diformat.id', kind: 'live' },
+			{ label: 'Design System', href: 'https://design.diformat.id', kind: 'docs' },
 			{ label: 'GitHub Org', href: 'https://github.com/diformat', kind: 'repo' }
 		],
-		previewKind: 'diformat'
+		previewKind: 'diformat',
+		logo: {
+			light: '/images/diformat-logo-mark.svg',
+			dark: '/images/diformat-logo-mark-dark.svg',
+			alt: 'Diformat.id logo'
+		}
 	},
 	{
 		id: 'comp-rs',
@@ -254,7 +266,17 @@ export const PROJECTS: ProjectItem[] = [
 			{ label: 'docs.rs', href: 'https://docs.rs/comp-rs/latest/comp_rs/', kind: 'docs' }
 		],
 		previewKind: 'screenshots',
+		logo: {
+			light: '/images/comp-rs-logo.png',
+			alt: 'comp.rs logo',
+			frameBg: '#141418'
+		},
 		screenshots: [
+			{
+				src: '/images/comp-rs-social.png',
+				alt: 'comp.rs GitHub social preview showcasing 863MB to 150MB benchmark and eframe GUI',
+				caption: 'Social Preview & Benchmark Overview'
+			},
 			{
 				src: '/images/comp-rs-preview.png',
 				alt: 'comp.rs desktop GUI preview screen showing image compression options',
@@ -298,10 +320,15 @@ export const PROJECTS: ProjectItem[] = [
 			{ label: 'Runtime', value: 'Rust Axum + Bun' }
 		],
 		links: [
-			{ label: 'OSKADUSI Repo', href: 'https://github.com/whyfren/oskadusi', kind: 'repo' },
-			{ label: 'Org Website', href: 'https://oskadusi.vercel.app', kind: 'live' }
+			{ label: 'Election Repo', href: 'https://github.com/oskadusi/election', kind: 'repo' },
+			{ label: 'Design System', href: 'https://design.oskadusi.web.id', kind: 'docs' },
+			{ label: 'OSKADUSI Org', href: 'https://github.com/oskadusi', kind: 'live' }
 		],
-		previewKind: 'oskadusi'
+		previewKind: 'oskadusi',
+		logo: {
+			light: '/images/logo-osis-smkn2.svg',
+			alt: 'OSIS SMKN 2 Kota Bekasi logo'
+		}
 	},
 	{
 		id: 'rustyman',

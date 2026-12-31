@@ -75,8 +75,26 @@
 									{project.index}
 								</span>
 								<div class="min-w-0">
-									<div class="flex items-center gap-2 flex-wrap">
-										<h3 class="font-[var(--font-display)] text-lg font-semibold tracking-tight text-[var(--fg)]">
+									<div class="flex items-center gap-2 flex-nowrap min-w-0">
+										{#if project.logo}
+											<span
+												class="h-5 w-5 shrink-0 inline-flex items-center justify-center rounded-[2px] overflow-hidden"
+												style={project.logo.frameBg ? `background-color: ${project.logo.frameBg}` : undefined}
+											>
+												<img
+													src={portfolioState.theme === 'dark' && project.logo.dark
+														? project.logo.dark
+														: project.logo.light}
+													alt={project.logo.alt}
+													loading="lazy"
+													decoding="async"
+													class="h-full w-full object-contain transition-[filter,opacity] duration-300 {revealColor
+														? 'grayscale-0 opacity-100'
+														: 'grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100'}"
+												/>
+											</span>
+										{/if}
+										<h3 class="font-[var(--font-display)] text-lg font-semibold tracking-tight text-[var(--fg)] truncate">
 											{project.title}
 										</h3>
 										{#if active.id === project.id}
@@ -126,7 +144,7 @@
 						alt={active.screenshots[0].alt}
 						loading="lazy"
 						decoding="async"
-						class="w-full h-full object-contain bg-[#0b0b0e] transition-[filter] duration-500 {revealColor
+						class="w-full h-full object-contain bg-[#0e1015] transition-[filter] duration-500 {revealColor
 							? 'grayscale-0 contrast-100'
 							: 'grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100'}"
 					/>

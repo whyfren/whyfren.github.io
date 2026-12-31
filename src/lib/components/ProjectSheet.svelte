@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ArrowUpRight, Code2, Globe, Package } from 'lucide-svelte';
 	import type { ProjectItem } from '$lib/data/portfolio';
+	import { portfolioState } from '$lib/state/portfolio.svelte';
 	import Sheet from '$lib/components/ui/sheet.svelte';
 	import Badge from '$lib/components/ui/badge.svelte';
 	import Button from '$lib/components/ui/button.svelte';
@@ -72,9 +73,26 @@
 
 		<!-- Headline & Metrics -->
 		<div class="flex flex-col gap-3">
-			<h2 class="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--fg)] leading-tight">
-				{project.title}
-			</h2>
+			<div class="flex items-center gap-3 min-w-0">
+				{#if project.logo}
+					<span
+						class="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-xs overflow-hidden border border-[var(--border)] bg-[var(--surface)]"
+						style={project.logo.frameBg ? `background-color: ${project.logo.frameBg}` : undefined}
+					>
+						<img
+							src={portfolioState.theme === 'dark' && project.logo.dark
+								? project.logo.dark
+								: project.logo.light}
+							alt={project.logo.alt}
+							decoding="async"
+							class="h-full w-full object-contain p-0.5"
+						/>
+					</span>
+				{/if}
+				<h2 class="font-[var(--font-display)] text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--fg)] leading-tight truncate">
+					{project.title}
+				</h2>
+			</div>
 			<p class="text-sm leading-relaxed text-[var(--fg-muted)]">{project.tagline}</p>
 
 			<div class="grid grid-cols-3 gap-px bg-[var(--border)] border border-[var(--border)] rounded-xs overflow-hidden mt-1">
