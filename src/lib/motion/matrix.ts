@@ -170,3 +170,165 @@ export function animateStageEnter(
 		}
 	};
 }
+
+/**
+ * Plays a short shake-and-collapse ("geter runtuh") exit transition on the outgoing
+ * section before swapping to the incoming section. Restores text safely if aborted.
+ */
+export function animateStageExit(
+	container: HTMLElement,
+	opts: { onComplete?: () => void } = {}
+): () => void {
+	if (!browser || prefersReducedMotion()) {
+		opts.onComplete?.();
+		return () => {};
+	}
+
+	const sectionEl = container.querySelector<HTMLElement>('section');
+	const rawBlocks = Array.from(
+		container.querySelectorAll<HTMLElement>('[data-slice], [data-rise], [data-matrix], [data-hairline]')
+	).filter((el) => !el.closest('[hidden]'));
+
+	const blocks = rawBlocks.filter(
+		(el) => !rawBlocks.some((other) => other !== el && other.contains(el))
+	);
+
+	const matrixEls = Array.from(container.querySelectorAll<HTMLElement>('[data-matrix]')).filter(
+		(el) => !el.closest('[hidden]')
+	);
+	const originals = new Map<HTMLElement, string>();
+	for (const el of matrixEls) {
+		originals.set(el, el.dataset.matrixText ?? el.textContent ?? '');
+	}
+
+	let finished = false;
+	const glitchState = { p: 0 };
+	let glitchTween: gsap.core.Tween | undefined;
+	let tl: gsap.core.Timeline | undefined;
+
+	const ctx = gsap.context(() => {
+		tl = gsap.timeline({
+			onComplete: () => {
+				finished = true;
+				opts.onComplete?.();
+			}
+		});
+
+		// Phase 1: sharp tremor on the outgoing section frame.
+		if (sectionEl) {
+			tl.to(sectionEl, { x: -5, y: 1.5, skewX: -0.7, duration: 0.035, ease: 'none' }, 0)
+				.to(sectionEl, { x: 6, y: -2, skewX: 0.8, duration: 0.035, ease: 'none' }, 0.035)
+				.to(sectionEl, { x: -6, y: 2, skewX: -0.6, duration: 0.035, ease: 'none' }, 0.07)
+				.to(sectionEl, { x: 4, y: -1.5, skewX: 0.5, duration: 0.035, ease: 'none' }, 0.105)
+				.to(sectionEl, { x: -2, y: 1, skewX: 0, duration: 0.035, ease: 'none' }, 0.14);
+		}
+
+		// Slight decoupling jitter on individual blocks before they drop.
+		blocks.forEach((el, idx) => {
+			const h = ((idx * 53 + 17) % 100) / 100;
+			const dir = idx % 2 === 0 ? 1 : -1;
+			const jitterX = dir * (3 + h * 4);
+			const jitterRot = dir * (0.8 + h * 0.8);
+			tl!.to(
+				el,
+				{
+					x: jitterX,
+					rotation: jitterRot,
+					duration: 0.13,
+					ease: 'power1.inOut'
+				},
+				0.02
+			);
+		});
+
+		// Fracture visible matrix headings into glyphs as the section shakes loose.
+		if (matrixEls.length > 0) {
+			glitchTween = gsap.to(glitchState, {
+				p: 1,
+				duration: 0.22,
+				ease: 'none',
+				onUpdate: () => {
+					const corruptChance = 0.25 + glitchState.p * 0.4;
+					for (const el of matrixEls) {
+						const base = originals.get(el) ?? '';
+						if (!base.trim()) continue;
+						let out = '';
+						for (let i = 0; i < base.length; i++) {
+							const ch = base[i];
+							if (ch === ' ' || ch === '\n' || ch === '·') {
+								out += ch;
+							} else if (Math.random() < corruptChance) {
+								out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+							} else {
+								out += ch;
+							}
+						}
+						el.textContent = out;
+					}
+				}
+			});
+		}
+
+		// Phase 2: bottom-up gravity collapse.
+		const bottomUp = [...blocks].reverse();
+		const step = bottomUp.length > 1 ? Math.min(0.022, 0.11 / (bottomUp.length - 1)) : 0;
+
+		bottomUp.forEach((el, i) => {
+			const delay = 0.16 + i * step;
+			const h1 = ((i * 37 + 13) % 100) / 100;
+			const h2 = ((i * 73 + 29) % 100) / 100;
+
+			if (el.hasAttribute('data-hairline')) {
+				tl!.to(
+					el,
+					{
+						y: 42 + h1 * 28,
+						scaleX: 0.12,
+						opacity: 0,
+						duration: 0.24,
+						ease: 'power3.in'
+					},
+					delay
+				);
+			} else {
+				tl!.to(
+					el,
+					{
+						y: 100 + h1 * 90,
+						x: (h2 - 0.5) * 44,
+						rotation: (h2 - 0.5) * 14,
+						scaleY: 0.92,
+						opacity: 0,
+						duration: 0.28 + h1 * 0.06,
+						ease: 'power3.in'
+					},
+					delay
+				);
+			}
+		});
+
+		if (sectionEl) {
+			tl.to(
+				sectionEl,
+				{
+					opacity: 0,
+					duration: 0.12,
+					ease: 'power2.in'
+				},
+				0.38
+			);
+		}
+	}, container);
+
+	return () => {
+		tl?.kill();
+		glitchTween?.kill();
+		ctx.revert();
+		if (!finished) {
+			for (const [el, text] of originals.entries()) {
+				el.textContent = text;
+			}
+		}
+	};
+}
+

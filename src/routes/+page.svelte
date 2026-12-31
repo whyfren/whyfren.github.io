@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { ChevronDown, ChevronUp } from 'lucide-svelte';
 	import { SECTIONS } from '$lib/data/portfolio';
 	import { portfolioState } from '$lib/state/portfolio.svelte';
-	import { animateStageEnter } from '$lib/motion/matrix';
+	import { animateStageEnter, animateStageExit, prefersReducedMotion } from '$lib/motion/matrix';
 	import BootSequence from '$lib/components/BootSequence.svelte';
 	import AsciiHoldOverlay from '$lib/components/AsciiHoldOverlay.svelte';
 	import SideTerminal from '$lib/components/SideTerminal.svelte';
@@ -17,16 +17,25 @@
 
 	let stageEl: HTMLElement | undefined = $state();
 	let cliInputRef: HTMLInputElement | undefined = $state();
+	let renderedIndex = $state(portfolioState.activeIndex);
+	let renderKey = $state(0);
+	let isExiting = $state(false);
 	let holdProgress = $state(0);
 	let holdDirection = $state<'next' | 'prev' | null>(null);
 	let holdSnapping = $state(false);
 	let holdTargetLabel = $derived.by(() => {
 		if (!holdDirection) return '';
-		const targetIdx =
-			holdDirection === 'next' ? portfolioState.activeIndex + 1 : portfolioState.activeIndex - 1;
+		const targetIdx = holdDirection === 'next' ? renderedIndex + 1 : renderedIndex - 1;
 		const sec = SECTIONS[targetIdx];
 		return sec ? sec.title.toUpperCase() : '';
 	});
+
+	let hasMountedStage = false;
+	let enterCleanup: (() => void) | undefined;
+	let exitCleanup: (() => void) | undefined;
+	let enterRaf = 0;
+	let tabCleanup: (() => void) | undefined;
+	let tabRaf = 0;
 
 	let lastHoldInputTs = 0;
 	let lastStageScrollTs = 0;
@@ -50,6 +59,91 @@
 		stopDecayLoop();
 		holdProgress = 0;
 		holdDirection = null;
+	}
+
+	function cancelEnter() {
+		if (enterRaf) {
+			cancelAnimationFrame(enterRaf);
+			enterRaf = 0;
+		}
+		enterCleanup?.();
+		enterCleanup = undefined;
+	}
+
+	function cancelExit() {
+		exitCleanup?.();
+		exitCleanup = undefined;
+		isExiting = false;
+	}
+
+	function cancelTabAnim() {
+		if (tabRaf) {
+			cancelAnimationFrame(tabRaf);
+			tabRaf = 0;
+		}
+		tabCleanup?.();
+		tabCleanup = undefined;
+	}
+
+	function cancelTransitions() {
+		cancelEnter();
+		cancelExit();
+		cancelTabAnim();
+	}
+
+	function startEnter(el: HTMLElement) {
+		cancelEnter();
+		if (renderedIndex === 2) {
+			lastAnimatedTab = portfolioState.engineeringTab;
+		}
+		el.scrollTop = 0;
+		enterRaf = requestAnimationFrame(() => {
+			enterRaf = 0;
+			if (!stageEl || portfolioState.isBooting || isExiting) return;
+			el.scrollTop = 0;
+			enterCleanup = animateStageEnter(el);
+		});
+	}
+
+	async function startExitAndSwap(el: HTMLElement) {
+		cancelEnter();
+		cancelTabAnim();
+		if (!holdSnapping) {
+			resetHold();
+		}
+
+		if (prefersReducedMotion()) {
+			renderedIndex = portfolioState.activeIndex;
+			renderKey += 1;
+			el.scrollTop = 0;
+			await tick();
+			if (stageEl && !portfolioState.isBooting) {
+				stageEl.scrollTop = 0;
+				if (renderedIndex === 2) {
+					lastAnimatedTab = portfolioState.engineeringTab;
+				}
+			}
+			return;
+		}
+
+		isExiting = true;
+		exitCleanup = animateStageExit(el, {
+			onComplete: async () => {
+				exitCleanup = undefined;
+				isExiting = false;
+				if (portfolioState.isBooting) return;
+
+				const nextIdx = portfolioState.activeIndex;
+				renderedIndex = nextIdx;
+				renderKey += 1;
+				await tick();
+
+				if (stageEl && !portfolioState.isBooting && !isExiting) {
+					stageEl.scrollTop = 0;
+					startEnter(stageEl);
+				}
+			}
+		});
 	}
 
 	function startDecayLoop() {
@@ -78,50 +172,63 @@
 		decayRaf = requestAnimationFrame(step);
 	}
 
-	// Run GSAP matrix decode + architectural slice animation only after boot finishes docking.
-	// Always reset scrollTop to 0 when switching sections (mobile swipe, desktop wheel, keys, CLI).
+	// Coordinate shake-and-collapse exit on outgoing section before mounting and decoding incoming section.
 	$effect(() => {
-		const _idx = portfolioState.activeIndex;
+		const targetIdx = portfolioState.activeIndex;
 		const booting = portfolioState.isBooting;
 		const el = stageEl;
-		if (!holdSnapping) {
-			resetHold();
-		}
-		if (el) {
-			el.scrollTop = 0;
-		}
-		if (booting || !el) return;
 
-		let cleanup: (() => void) | undefined;
-		const raf = requestAnimationFrame(() => {
-			el.scrollTop = 0;
-			cleanup = animateStageEnter(el);
-		});
-		return () => {
-			cancelAnimationFrame(raf);
-			cleanup?.();
-		};
+		if (booting) {
+			cancelTransitions();
+			hasMountedStage = false;
+			renderedIndex = targetIdx;
+			return;
+		}
+
+		if (!el) return;
+
+		if (targetIdx === renderedIndex) {
+			if (!hasMountedStage) {
+				hasMountedStage = true;
+				el.scrollTop = 0;
+				startEnter(el);
+			}
+			return;
+		}
+
+		if (isExiting) return;
+
+		void startExitAndSwap(el);
 	});
 
 	// Re-animate active tabpanel inside How It Works only when switching tabs.
 	$effect(() => {
 		const tab = portfolioState.engineeringTab;
-		if (portfolioState.activeIndex !== 2 || portfolioState.isBooting || !stageEl) return;
+		if (
+			renderedIndex !== 2 ||
+			portfolioState.activeIndex !== 2 ||
+			isExiting ||
+			portfolioState.isBooting ||
+			!stageEl
+		) {
+			return;
+		}
 		if (tab === lastAnimatedTab) return;
 		lastAnimatedTab = tab;
 
+		cancelTabAnim();
 		if (stageEl.scrollTop > 0) {
 			stageEl.scrollTop = 0;
 		}
 		const contentEl = stageEl.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
 		if (!contentEl) return;
-		let cleanup: (() => void) | undefined;
-		const raf = requestAnimationFrame(() => {
-			cleanup = animateStageEnter(contentEl, { compact: true });
+		tabRaf = requestAnimationFrame(() => {
+			tabRaf = 0;
+			if (!stageEl || renderedIndex !== 2 || isExiting || portfolioState.isBooting) return;
+			tabCleanup = animateStageEnter(contentEl, { compact: true });
 		});
 		return () => {
-			cancelAnimationFrame(raf);
-			cleanup?.();
+			cancelTabAnim();
 		};
 	});
 
@@ -203,7 +310,7 @@
 		if (holdProgress >= 1) {
 			stopDecayLoop();
 			holdSnapping = true;
-			snapCooldownUntil = Date.now() + 780;
+			snapCooldownUntil = Date.now() + 1150;
 			portfolioState.step(dir === 'next' ? 1 : -1, 'wheel');
 			if (snapTimer) clearTimeout(snapTimer);
 			snapTimer = setTimeout(() => {
@@ -271,9 +378,6 @@
 		const dy = e.changedTouches[0].clientY - touchStartY;
 		if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
 			portfolioState.step(dx < 0 ? 1 : -1, 'wheel');
-			if (stageEl) {
-				stageEl.scrollTop = 0;
-			}
 		}
 	}
 
@@ -286,6 +390,7 @@
 			window.removeEventListener('wheel', handleWheel);
 			window.removeEventListener('keydown', handleKeydown);
 			stopDecayLoop();
+			cancelTransitions();
 			if (snapTimer) clearTimeout(snapTimer);
 		};
 	});
@@ -312,19 +417,24 @@
 			<div
 				bind:this={stageEl}
 				data-allow-scroll="true"
+				data-exiting={isExiting ? 'true' : undefined}
 				onscroll={() => (lastStageScrollTs = Date.now())}
-				class="flex-1 min-h-0 overflow-y-auto pane-scroll px-6 py-6 sm:px-8 md:px-10 md:pt-7 md:pb-5 lg:px-14 lg:pt-8 lg:pb-5 xl:px-16 xl:pt-11 xl:pb-7"
+				class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pane-scroll px-6 py-6 sm:px-8 md:px-10 md:pt-7 md:pb-5 lg:px-14 lg:pt-8 lg:pb-5 xl:px-16 xl:pt-11 xl:pb-7"
 			>
 				{#if !portfolioState.isBooting}
-					{#key portfolioState.activeIndex}
-						<div class="min-h-full w-full max-w-[1160px] mx-auto flex flex-col">
-							{#if portfolioState.activeIndex === 0}
+					{#key `${renderedIndex}:${renderKey}`}
+						<div
+							class="min-h-full w-full max-w-[1160px] mx-auto flex flex-col {isExiting
+								? 'pointer-events-none'
+								: ''}"
+						>
+							{#if renderedIndex === 0}
 								<ProfileSection />
-							{:else if portfolioState.activeIndex === 1}
+							{:else if renderedIndex === 1}
 								<WorkSection />
-							{:else if portfolioState.activeIndex === 2}
+							{:else if renderedIndex === 2}
 								<HowItWorksSection />
-							{:else if portfolioState.activeIndex === 3}
+							{:else if renderedIndex === 3}
 								<BeyondSection />
 							{:else}
 								<ContactSection />
