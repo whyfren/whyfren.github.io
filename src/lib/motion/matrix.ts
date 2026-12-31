@@ -302,7 +302,7 @@ export function animateStageExit(
 
 	let finished = false;
 	const glitchState = { p: 0 };
-	const throttleMs = lowEnd ? 56 : 36;
+	const throttleMs = lowEnd ? 52 : 36;
 	let lastGlitchTs = -Infinity;
 	let glitchTween: gsap.core.Tween | undefined;
 	let tl: gsap.core.Timeline | undefined;
@@ -315,40 +315,21 @@ export function animateStageExit(
 			}
 		});
 
-		// Phase 1: sharp tremor on the outgoing section frame.
+		// Beat 1: sharp tremor on the outgoing section frame (0.00s - 0.15s).
 		if (sectionEl) {
 			if (lowEnd) {
-				tl.to(sectionEl, { x: -4, y: 1, duration: 0.035, ease: 'none' }, 0)
-					.to(sectionEl, { x: 5, y: -1.5, duration: 0.035, ease: 'none' }, 0.035)
-					.to(sectionEl, { x: -4, y: 1.5, duration: 0.035, ease: 'none' }, 0.07)
-					.to(sectionEl, { x: 2, y: 0, duration: 0.035, ease: 'none' }, 0.105);
+				tl.to(sectionEl, { x: -4, y: 1, duration: 0.03, ease: 'none' }, 0)
+					.to(sectionEl, { x: 5, y: -2, duration: 0.03, ease: 'none' }, 0.03)
+					.to(sectionEl, { x: -5, y: 2, duration: 0.03, ease: 'none' }, 0.06)
+					.to(sectionEl, { x: 3.5, y: -1, duration: 0.03, ease: 'none' }, 0.09)
+					.to(sectionEl, { x: -1.5, y: 0.5, duration: 0.03, ease: 'none' }, 0.12);
 			} else {
-				tl.to(sectionEl, { x: -5, y: 1.5, skewX: -0.7, duration: 0.035, ease: 'none' }, 0)
-					.to(sectionEl, { x: 6, y: -2, skewX: 0.8, duration: 0.035, ease: 'none' }, 0.035)
-					.to(sectionEl, { x: -6, y: 2, skewX: -0.6, duration: 0.035, ease: 'none' }, 0.07)
-					.to(sectionEl, { x: 4, y: -1.5, skewX: 0.5, duration: 0.035, ease: 'none' }, 0.105)
-					.to(sectionEl, { x: -2, y: 1, skewX: 0, duration: 0.035, ease: 'none' }, 0.14);
+				tl.to(sectionEl, { x: -4, y: 1, skewX: -0.7, duration: 0.03, ease: 'none' }, 0)
+					.to(sectionEl, { x: 5, y: -2, skewX: 0.8, duration: 0.03, ease: 'none' }, 0.03)
+					.to(sectionEl, { x: -5, y: 2, skewX: -0.6, duration: 0.03, ease: 'none' }, 0.06)
+					.to(sectionEl, { x: 3.5, y: -1, skewX: 0.5, duration: 0.03, ease: 'none' }, 0.09)
+					.to(sectionEl, { x: -1.5, y: 0.5, skewX: 0, duration: 0.03, ease: 'none' }, 0.12);
 			}
-		}
-
-		// Slight decoupling jitter on individual blocks on desktop GPUs.
-		if (!lowEnd) {
-			blocks.forEach((el, idx) => {
-				const h = ((idx * 53 + 17) % 100) / 100;
-				const dir = idx % 2 === 0 ? 1 : -1;
-				const jitterX = dir * (3 + h * 4);
-				const jitterRot = dir * (0.8 + h * 0.8);
-				tl!.to(
-					el,
-					{
-						x: jitterX,
-						rotation: jitterRot,
-						duration: 0.13,
-						ease: 'power1.inOut'
-					},
-					0.02
-				);
-			});
 		}
 
 		// Fracture visible matrix headings into glyphs as the section shakes loose.
@@ -384,52 +365,89 @@ export function animateStageExit(
 			});
 		}
 
-		// Phase 2: bottom-up gravity collapse.
+		// Beat 2 (0.06s - 0.17s): upward pop & outward kick so blocks lift before scattering.
+		// Beat 3 (0.17s - 0.50s): bottom-up gravity scatter & tumble collapse.
 		const bottomUp = [...blocks].reverse();
 		const step = bottomUp.length > 1 ? Math.min(0.022, 0.11 / (bottomUp.length - 1)) : 0;
 
 		bottomUp.forEach((el, i) => {
-			const delay = (lowEnd ? 0.13 : 0.16) + i * step;
 			const h1 = ((i * 37 + 13) % 100) / 100;
 			const h2 = ((i * 73 + 29) % 100) / 100;
+			const h3 = ((i * 53 + 17) % 100) / 100;
+			const dir = i % 2 === 0 ? (h2 >= 0.35 ? 1 : -1) : h2 >= 0.35 ? -1 : 1;
+			const dropDelay = 0.17 + i * step;
+
+			gsap.set(el, { willChange: 'transform, opacity' });
 
 			if (el.hasAttribute('data-hairline')) {
 				tl!.to(
 					el,
 					{
-						y: lowEnd ? 28 + h1 * 20 : 42 + h1 * 28,
+						y: -4,
+						duration: 0.1,
+						ease: 'power2.out'
+					},
+					0.06
+				);
+				tl!.to(
+					el,
+					{
+						y: (lowEnd ? 40 : 48) + h1 * 24,
 						scaleX: 0.12,
 						opacity: 0,
-						duration: lowEnd ? 0.19 : 0.24,
+						duration: 0.24,
 						ease: 'power3.in'
 					},
-					delay
+					dropDelay
 				);
 			} else if (lowEnd) {
 				tl!.to(
 					el,
 					{
-						y: 72 + h1 * 56,
-						x: (h2 - 0.5) * 20,
+						y: -(8 + h1 * 10),
+						x: dir * (4 + h3 * 6),
+						rotation: dir * (1.4 + h3 * 1.6),
+						duration: 0.11,
+						ease: 'power2.out'
+					},
+					0.06
+				);
+				tl!.to(
+					el,
+					{
+						y: 98 + h1 * 72,
+						x: dir * (18 + h3 * 22),
+						rotation: dir * (5 + h3 * 7),
 						opacity: 0,
-						duration: 0.22 + h1 * 0.04,
+						duration: 0.26 + h1 * 0.05,
 						ease: 'power3.in'
 					},
-					delay
+					dropDelay
 				);
 			} else {
 				tl!.to(
 					el,
 					{
-						y: 100 + h1 * 90,
-						x: (h2 - 0.5) * 44,
-						rotation: (h2 - 0.5) * 14,
-						scaleY: 0.92,
+						y: -(8 + h1 * 10),
+						x: dir * (4 + h3 * 6),
+						rotation: dir * (1.4 + h3 * 1.6),
+						duration: 0.11,
+						ease: 'power2.out'
+					},
+					0.06
+				);
+				tl!.to(
+					el,
+					{
+						y: 112 + h1 * 88,
+						x: dir * (24 + h3 * 28),
+						rotation: dir * (6 + h3 * 9),
+						scaleY: 0.94,
 						opacity: 0,
-						duration: 0.28 + h1 * 0.06,
+						duration: 0.28 + h1 * 0.05,
 						ease: 'power3.in'
 					},
-					delay
+					dropDelay
 				);
 			}
 		});
@@ -439,10 +457,10 @@ export function animateStageExit(
 				sectionEl,
 				{
 					opacity: 0,
-					duration: lowEnd ? 0.10 : 0.12,
+					duration: 0.11,
 					ease: 'power2.in'
 				},
-				lowEnd ? 0.32 : 0.38
+				0.39
 			);
 		}
 	}, container);
@@ -455,6 +473,9 @@ export function animateStageExit(
 			for (const [el, text] of originals.entries()) {
 				el.textContent = text;
 			}
+		}
+		for (const el of blocks) {
+			el.style.removeProperty('will-change');
 		}
 		for (const el of lockedHeights) {
 			el.style.removeProperty('min-height');
