@@ -41,6 +41,8 @@
 					<img
 						src={(project.screenshots[activeShot] ?? project.screenshots[0]).src}
 						alt={(project.screenshots[activeShot] ?? project.screenshots[0]).alt}
+						loading="lazy"
+						decoding="async"
 						class="w-full h-full object-contain bg-[#0b0b0e]"
 					/>
 				{/if}

@@ -10,7 +10,7 @@
 
 <!-- Color Exception: Live system UI preview for Oskadusi Election -->
 <div
-	class="relative w-full h-full flex flex-col justify-between bg-[#0c1210] text-[#e7f0eb] p-3 xl:p-5 overflow-hidden select-none transition-all duration-500 {alwaysColor
+	class="relative w-full h-full flex flex-col justify-between bg-[#0c1210] text-[#e7f0eb] p-3 xl:p-5 overflow-hidden select-none transition-[filter] duration-500 {alwaysColor
 		? 'grayscale-0'
 		: 'grayscale contrast-[1.06] group-hover:grayscale-0 group-hover:contrast-100'}"
 >

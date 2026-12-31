@@ -89,7 +89,7 @@
 								</div>
 							</div>
 							<ArrowUpRight
-								class="h-4 w-4 shrink-0 text-[var(--fg-subtle)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all mt-1"
+								class="h-4 w-4 shrink-0 text-[var(--fg-subtle)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[color,transform] mt-1"
 							/>
 						</div>
 
@@ -124,7 +124,9 @@
 					<img
 						src={active.screenshots[0].src}
 						alt={active.screenshots[0].alt}
-						class="w-full h-full object-contain bg-[#0b0b0e] transition-all duration-500 {revealColor
+						loading="lazy"
+						decoding="async"
+						class="w-full h-full object-contain bg-[#0b0b0e] transition-[filter] duration-500 {revealColor
 							? 'grayscale-0 contrast-100'
 							: 'grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100'}"
 					/>

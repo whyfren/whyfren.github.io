@@ -25,7 +25,7 @@
 	<SheetPrimitive.Portal>
 		<SheetPrimitive.Overlay
 			data-sheet-overlay
-			class="fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px]"
+			class="fixed inset-0 z-50 bg-black/75 md:bg-black/65 md:backdrop-blur-[2px]"
 		/>
 		<SheetPrimitive.Content
 			data-sheet-content

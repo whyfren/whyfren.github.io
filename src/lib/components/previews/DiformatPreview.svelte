@@ -12,7 +12,7 @@
 
 <!-- Color Exception: Live product UI preview for Diformat.id -->
 <div
-	class="relative w-full h-full flex flex-col justify-between bg-[#0f172a] text-[#e2e8f0] p-3 xl:p-5 overflow-hidden select-none transition-all duration-500 {alwaysColor
+	class="relative w-full h-full flex flex-col justify-between bg-[#0f172a] text-[#e2e8f0] p-3 xl:p-5 overflow-hidden select-none transition-[filter] duration-500 {alwaysColor
 		? 'grayscale-0'
 		: 'grayscale contrast-[1.06] group-hover:grayscale-0 group-hover:contrast-100'}"
 >

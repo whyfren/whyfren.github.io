@@ -33,9 +33,8 @@
 	let hasMountedStage = false;
 	let enterCleanup: (() => void) | undefined;
 	let exitCleanup: (() => void) | undefined;
-	let enterRaf = 0;
 	let tabCleanup: (() => void) | undefined;
-	let tabRaf = 0;
+	let touchBlockedHorizontal = false;
 
 	let lastHoldInputTs = 0;
 	let lastStageScrollTs = 0;
@@ -62,10 +61,6 @@
 	}
 
 	function cancelEnter() {
-		if (enterRaf) {
-			cancelAnimationFrame(enterRaf);
-			enterRaf = 0;
-		}
 		enterCleanup?.();
 		enterCleanup = undefined;
 	}
@@ -77,10 +72,6 @@
 	}
 
 	function cancelTabAnim() {
-		if (tabRaf) {
-			cancelAnimationFrame(tabRaf);
-			tabRaf = 0;
-		}
 		tabCleanup?.();
 		tabCleanup = undefined;
 	}
@@ -97,12 +88,7 @@
 			lastAnimatedTab = portfolioState.engineeringTab;
 		}
 		el.scrollTop = 0;
-		enterRaf = requestAnimationFrame(() => {
-			enterRaf = 0;
-			if (!stageEl || portfolioState.isBooting || isExiting) return;
-			el.scrollTop = 0;
-			enterCleanup = animateStageEnter(el);
-		});
+		enterCleanup = animateStageEnter(el);
 	}
 
 	async function startExitAndSwap(el: HTMLElement) {
@@ -113,15 +99,20 @@
 		}
 
 		if (prefersReducedMotion()) {
-			renderedIndex = portfolioState.activeIndex;
-			renderKey += 1;
-			el.scrollTop = 0;
-			await tick();
-			if (stageEl && !portfolioState.isBooting) {
-				stageEl.scrollTop = 0;
-				if (renderedIndex === 2) {
-					lastAnimatedTab = portfolioState.engineeringTab;
+			try {
+				el.style.visibility = 'hidden';
+				renderedIndex = portfolioState.activeIndex;
+				renderKey += 1;
+				el.scrollTop = 0;
+				await tick();
+				if (stageEl && !portfolioState.isBooting) {
+					stageEl.scrollTop = 0;
+					if (renderedIndex === 2) {
+						lastAnimatedTab = portfolioState.engineeringTab;
+					}
 				}
+			} finally {
+				el.style.visibility = '';
 			}
 			return;
 		}
@@ -133,14 +124,26 @@
 				isExiting = false;
 				if (portfolioState.isBooting) return;
 
-				const nextIdx = portfolioState.activeIndex;
-				renderedIndex = nextIdx;
-				renderKey += 1;
-				await tick();
+				const targetEl = stageEl;
+				if (!targetEl) return;
 
-				if (stageEl && !portfolioState.isBooting && !isExiting) {
-					stageEl.scrollTop = 0;
-					startEnter(stageEl);
+				try {
+					// Keep hidden while Svelte mounts incoming DOM so frame 0 never flashes at opacity 1.
+					targetEl.style.visibility = 'hidden';
+					const nextIdx = portfolioState.activeIndex;
+					renderedIndex = nextIdx;
+					renderKey += 1;
+					await tick();
+
+					if (stageEl && !portfolioState.isBooting && !isExiting) {
+						stageEl.scrollTop = 0;
+						startEnter(stageEl);
+					}
+				} finally {
+					targetEl.style.visibility = '';
+					if (stageEl && stageEl !== targetEl) {
+						stageEl.style.visibility = '';
+					}
 				}
 			}
 		});
@@ -201,7 +204,7 @@
 		void startExitAndSwap(el);
 	});
 
-	// Re-animate active tabpanel inside How It Works only when switching tabs.
+	// Re-animate active tabpanel inside How It Works synchronously when switching tabs.
 	$effect(() => {
 		const tab = portfolioState.engineeringTab;
 		if (
@@ -222,11 +225,7 @@
 		}
 		const contentEl = stageEl.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])');
 		if (!contentEl) return;
-		tabRaf = requestAnimationFrame(() => {
-			tabRaf = 0;
-			if (!stageEl || renderedIndex !== 2 || isExiting || portfolioState.isBooting) return;
-			tabCleanup = animateStageEnter(contentEl, { compact: true });
-		});
+		tabCleanup = animateStageEnter(contentEl, { compact: true });
 		return () => {
 			cancelTabAnim();
 		};
@@ -366,13 +365,33 @@
 		}
 	}
 
+	function hasHorizontalScrollableAncestor(target: EventTarget | null): boolean {
+		let node = target instanceof HTMLElement ? target : null;
+		while (node && node !== stageEl && node !== document.body) {
+			const style = window.getComputedStyle(node);
+			if (
+				(style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+				node.scrollWidth > node.clientWidth + 2
+			) {
+				return true;
+			}
+			node = node.parentElement;
+		}
+		return false;
+	}
+
 	function handleTouchStart(e: TouchEvent) {
 		touchStartX = e.touches[0].clientX;
 		touchStartY = e.touches[0].clientY;
+		touchBlockedHorizontal = hasHorizontalScrollableAncestor(e.target);
 	}
 
 	function handleTouchEnd(e: TouchEvent) {
 		if (window.innerWidth >= 768) return;
+		if (touchBlockedHorizontal) {
+			touchBlockedHorizontal = false;
+			return;
+		}
 		if (portfolioState.isBooting || portfolioState.sheetOpen || portfolioState.mobileTermOpen) return;
 		const dx = e.changedTouches[0].clientX - touchStartX;
 		const dy = e.changedTouches[0].clientY - touchStartY;
@@ -408,7 +427,7 @@
 
 	<!-- Single-Viewport Main Stage (blank while booting) -->
 	<main
-		class="relative flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden"
+		class="relative flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden touch-pan-y"
 		ontouchstart={handleTouchStart}
 		ontouchend={handleTouchEnd}
 	>
@@ -468,7 +487,7 @@
 							onclick={() => portfolioState.goTo(idx, 'click')}
 							title={s.title}
 							aria-label={`Go to ${s.title}`}
-							class="h-1 transition-all cursor-pointer {portfolioState.activeIndex === idx
+							class="h-1 transition-[width,background-color] cursor-pointer {portfolioState.activeIndex === idx
 								? 'w-7 bg-[var(--fg)]'
 								: 'w-2.5 bg-[var(--border-strong)]/60 hover:bg-[var(--fg-muted)]'}"
 						></button>

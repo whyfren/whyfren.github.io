@@ -33,6 +33,7 @@
 						alt="Frentis Radytia Pratama"
 						width="40"
 						height="40"
+						decoding="async"
 						class="h-full w-full object-cover grayscale contrast-[1.15] hover:grayscale-0 hover:contrast-100 transition-[filter] duration-300"
 					/>
 				</div>
