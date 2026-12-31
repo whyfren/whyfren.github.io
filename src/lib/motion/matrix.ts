@@ -61,7 +61,7 @@ export function matrixDecode(
 		progress: 1,
 		duration,
 		delay,
-		ease: 'power1.inOut',
+		ease: 'power2.out',
 		onUpdate: () => {
 			const now = performance.now();
 			if (state.progress < 1 && now - lastPaintTs < throttleMs) return;
@@ -108,7 +108,7 @@ export function animateStageEnter(
 	}
 
 	const lowEnd = isLowEndDevice();
-	const pace = (opts.compact ? 0.72 : 1) * (lowEnd ? 0.85 : 1);
+	const pace = opts.compact ? 0.72 : 1;
 	const activeTweens: gsap.core.Tween[] = [];
 	const originals = new Map<HTMLElement, string>();
 	const lockedHeights: HTMLElement[] = [];
@@ -121,6 +121,7 @@ export function animateStageEnter(
 	const ordered = lowEnd
 		? allOrdered.filter((el) => el.getBoundingClientRect().top <= window.innerHeight + 120)
 		: allOrdered;
+	const density = ordered.length > 9 ? 0.86 : 1;
 
 	for (const el of ordered) {
 		if (el.hasAttribute('data-matrix')) {
@@ -141,9 +142,9 @@ export function animateStageEnter(
 			gsap.set(sectionEl, { opacity: 0 });
 			gsap.to(sectionEl, {
 				opacity: 1,
-				duration: 0.14,
+				duration: 0.22,
 				delay: 0,
-				ease: 'power1.out',
+				ease: 'power2.out',
 				clearProps: 'opacity'
 			});
 		}
@@ -152,22 +153,22 @@ export function animateStageEnter(
 
 		for (const el of ordered) {
 			const customStep = el.dataset.seqStep ? Number(el.dataset.seqStep) : undefined;
-			let step = 0.14;
+			let step = 0.18;
 
 			if (el.hasAttribute('data-matrix')) {
 				const finalText = originals.get(el) ?? '';
 				if (!finalText.trim()) continue;
 				const isShort = finalText.trim().length <= 24;
-				const duration = (isShort ? 0.56 : 0.94) * pace;
-				step = isShort ? 0.14 : 0.26;
+				const duration = (isShort ? 0.78 : 1.28) * pace;
+				step = isShort ? 0.18 : 0.34;
 				const glyphs = isMonoElement(el) ? MONO_GLYPHS : DISPLAY_GLYPHS;
 
 				gsap.set(el, { opacity: 0, willChange: 'opacity' });
 				gsap.to(el, {
 					opacity: 1,
-					duration: 0.18,
+					duration: 0.26,
 					delay: cursor,
-					ease: 'power1.out',
+					ease: 'power2.out',
 					clearProps: 'opacity,willChange'
 				});
 
@@ -188,34 +189,36 @@ export function animateStageEnter(
 				gsap.set(el, { scaleX: 0, transformOrigin: 'left center', willChange: 'transform' });
 				gsap.to(el, {
 					scaleX: 1,
-					duration: 0.54 * pace,
+					duration: 0.76 * pace,
 					delay: cursor,
-					ease: 'power2.out',
+					ease: 'power3.out',
 					clearProps: 'transform,willChange'
 				});
-				step = 0.09;
+				step = 0.11;
 			} else if (el.hasAttribute('data-rise')) {
-				gsap.set(el, { opacity: 0, y: lowEnd ? 12 : 18, willChange: 'transform, opacity' });
+				gsap.set(el, { opacity: 0, y: lowEnd ? 18 : 22, willChange: 'transform, opacity' });
 				gsap.to(el, {
 					opacity: 1,
 					y: 0,
-					duration: (lowEnd ? 0.44 : 0.58) * pace,
+					duration: 0.78 * pace,
 					delay: cursor,
-					ease: 'power2.out',
+					ease: 'power3.out',
 					clearProps: 'transform,opacity,willChange'
 				});
-				step = 0.15;
+				step = 0.20;
 			} else if (el.hasAttribute('data-slice')) {
 				if (lowEnd) {
 					gsap.set(el, {
 						opacity: 0,
-						x: -12,
+						x: -16,
+						y: 8,
 						willChange: 'transform, opacity'
 					});
 					gsap.to(el, {
 						opacity: 1,
 						x: 0,
-						duration: 0.48 * pace,
+						y: 0,
+						duration: 0.76 * pace,
 						delay: cursor,
 						ease: 'power3.out',
 						clearProps: 'transform,opacity,willChange'
@@ -224,22 +227,22 @@ export function animateStageEnter(
 					gsap.set(el, {
 						clipPath: 'inset(0 100% 0 0)',
 						opacity: 0.04,
-						x: -16
+						x: -20
 					});
 					gsap.to(el, {
 						clipPath: 'inset(0 0% 0 0)',
 						opacity: 1,
 						x: 0,
-						duration: 0.70 * pace,
+						duration: 0.94 * pace,
 						delay: cursor,
 						ease: 'power3.out',
 						clearProps: 'clipPath,transform,opacity'
 					});
 				}
-				step = 0.16;
+				step = 0.21;
 			}
 
-			cursor += (customStep !== undefined && Number.isFinite(customStep) ? customStep : step) * pace;
+			cursor += (customStep !== undefined && Number.isFinite(customStep) ? customStep : step * density) * pace;
 		}
 	}, container);
 
@@ -315,20 +318,22 @@ export function animateStageExit(
 			}
 		});
 
-		// Beat 1: sharp tremor on the outgoing section frame (0.00s - 0.15s).
+		// Beat 1: smooth oscillating tremor on the outgoing section frame (0.00s - 0.24s).
 		if (sectionEl) {
 			if (lowEnd) {
-				tl.to(sectionEl, { x: -4, y: 1, duration: 0.03, ease: 'none' }, 0)
-					.to(sectionEl, { x: 5, y: -2, duration: 0.03, ease: 'none' }, 0.03)
-					.to(sectionEl, { x: -5, y: 2, duration: 0.03, ease: 'none' }, 0.06)
-					.to(sectionEl, { x: 3.5, y: -1, duration: 0.03, ease: 'none' }, 0.09)
-					.to(sectionEl, { x: -1.5, y: 0.5, duration: 0.03, ease: 'none' }, 0.12);
+				tl.to(sectionEl, { x: -4.5, y: 1, duration: 0.04, ease: 'sine.inOut' }, 0)
+					.to(sectionEl, { x: 5.5, y: -2, duration: 0.04, ease: 'sine.inOut' }, 0.04)
+					.to(sectionEl, { x: -5.5, y: 2, duration: 0.04, ease: 'sine.inOut' }, 0.08)
+					.to(sectionEl, { x: 4, y: -1.5, duration: 0.04, ease: 'sine.inOut' }, 0.12)
+					.to(sectionEl, { x: -2.5, y: 1, duration: 0.04, ease: 'sine.inOut' }, 0.16)
+					.to(sectionEl, { x: 0, y: 0, duration: 0.04, ease: 'sine.inOut' }, 0.20);
 			} else {
-				tl.to(sectionEl, { x: -4, y: 1, skewX: -0.7, duration: 0.03, ease: 'none' }, 0)
-					.to(sectionEl, { x: 5, y: -2, skewX: 0.8, duration: 0.03, ease: 'none' }, 0.03)
-					.to(sectionEl, { x: -5, y: 2, skewX: -0.6, duration: 0.03, ease: 'none' }, 0.06)
-					.to(sectionEl, { x: 3.5, y: -1, skewX: 0.5, duration: 0.03, ease: 'none' }, 0.09)
-					.to(sectionEl, { x: -1.5, y: 0.5, skewX: 0, duration: 0.03, ease: 'none' }, 0.12);
+				tl.to(sectionEl, { x: -4.5, y: 1, skewX: -0.7, duration: 0.04, ease: 'sine.inOut' }, 0)
+					.to(sectionEl, { x: 5.5, y: -2, skewX: 0.8, duration: 0.04, ease: 'sine.inOut' }, 0.04)
+					.to(sectionEl, { x: -5.5, y: 2, skewX: -0.6, duration: 0.04, ease: 'sine.inOut' }, 0.08)
+					.to(sectionEl, { x: 4, y: -1.5, skewX: 0.5, duration: 0.04, ease: 'sine.inOut' }, 0.12)
+					.to(sectionEl, { x: -2.5, y: 1, skewX: -0.25, duration: 0.04, ease: 'sine.inOut' }, 0.16)
+					.to(sectionEl, { x: 0, y: 0, skewX: 0, duration: 0.04, ease: 'sine.inOut' }, 0.20);
 			}
 		}
 
@@ -336,7 +341,7 @@ export function animateStageExit(
 		if (matrixEls.length > 0) {
 			glitchTween = gsap.to(glitchState, {
 				p: 1,
-				duration: lowEnd ? 0.18 : 0.22,
+				duration: lowEnd ? 0.30 : 0.34,
 				ease: 'none',
 				onUpdate: () => {
 					const now = performance.now();
@@ -365,17 +370,17 @@ export function animateStageExit(
 			});
 		}
 
-		// Beat 2 (0.06s - 0.17s): upward pop & outward kick so blocks lift before scattering.
-		// Beat 3 (0.17s - 0.50s): bottom-up gravity scatter & tumble collapse.
+		// Beat 2 (0.10s - 0.32s): upward lift & outward kick with brief apex hang.
+		// Beat 3 (0.30s - 0.88s): cascading bottom-up gravity scatter & tumble collapse.
 		const bottomUp = [...blocks].reverse();
-		const step = bottomUp.length > 1 ? Math.min(0.022, 0.11 / (bottomUp.length - 1)) : 0;
+		const step = bottomUp.length > 1 ? Math.min(0.042, 0.22 / (bottomUp.length - 1)) : 0;
 
 		bottomUp.forEach((el, i) => {
 			const h1 = ((i * 37 + 13) % 100) / 100;
 			const h2 = ((i * 73 + 29) % 100) / 100;
 			const h3 = ((i * 53 + 17) % 100) / 100;
 			const dir = i % 2 === 0 ? (h2 >= 0.35 ? 1 : -1) : h2 >= 0.35 ? -1 : 1;
-			const dropDelay = 0.17 + i * step;
+			const dropDelay = 0.30 + i * step;
 
 			gsap.set(el, { willChange: 'transform, opacity' });
 
@@ -383,20 +388,20 @@ export function animateStageExit(
 				tl!.to(
 					el,
 					{
-						y: -4,
-						duration: 0.1,
+						y: -5,
+						duration: 0.18,
 						ease: 'power2.out'
 					},
-					0.06
+					0.10
 				);
 				tl!.to(
 					el,
 					{
-						y: (lowEnd ? 40 : 48) + h1 * 24,
-						scaleX: 0.12,
+						y: (lowEnd ? 48 : 56) + h1 * 28,
+						scaleX: 0.1,
 						opacity: 0,
-						duration: 0.24,
-						ease: 'power3.in'
+						duration: 0.36,
+						ease: 'power2.in'
 					},
 					dropDelay
 				);
@@ -404,23 +409,23 @@ export function animateStageExit(
 				tl!.to(
 					el,
 					{
-						y: -(8 + h1 * 10),
-						x: dir * (4 + h3 * 6),
-						rotation: dir * (1.4 + h3 * 1.6),
-						duration: 0.11,
+						y: -(10 + h1 * 12),
+						x: dir * (6 + h3 * 8),
+						rotation: dir * (1.8 + h3 * 2.2),
+						duration: 0.22,
 						ease: 'power2.out'
 					},
-					0.06
+					0.10
 				);
 				tl!.to(
 					el,
 					{
-						y: 98 + h1 * 72,
-						x: dir * (18 + h3 * 22),
-						rotation: dir * (5 + h3 * 7),
+						y: 120 + h1 * 80,
+						x: dir * (22 + h3 * 26),
+						rotation: dir * (6 + h3 * 9),
 						opacity: 0,
-						duration: 0.26 + h1 * 0.05,
-						ease: 'power3.in'
+						duration: 0.42 + h1 * 0.08,
+						ease: 'power2.in'
 					},
 					dropDelay
 				);
@@ -428,24 +433,24 @@ export function animateStageExit(
 				tl!.to(
 					el,
 					{
-						y: -(8 + h1 * 10),
-						x: dir * (4 + h3 * 6),
-						rotation: dir * (1.4 + h3 * 1.6),
-						duration: 0.11,
+						y: -(10 + h1 * 12),
+						x: dir * (6 + h3 * 8),
+						rotation: dir * (1.8 + h3 * 2.2),
+						duration: 0.22,
 						ease: 'power2.out'
 					},
-					0.06
+					0.10
 				);
 				tl!.to(
 					el,
 					{
-						y: 112 + h1 * 88,
-						x: dir * (24 + h3 * 28),
-						rotation: dir * (6 + h3 * 9),
+						y: 135 + h1 * 95,
+						x: dir * (28 + h3 * 34),
+						rotation: dir * (7 + h3 * 11),
 						scaleY: 0.94,
 						opacity: 0,
-						duration: 0.28 + h1 * 0.05,
-						ease: 'power3.in'
+						duration: 0.44 + h1 * 0.08,
+						ease: 'power2.in'
 					},
 					dropDelay
 				);
@@ -457,10 +462,10 @@ export function animateStageExit(
 				sectionEl,
 				{
 					opacity: 0,
-					duration: 0.11,
-					ease: 'power2.in'
+					duration: 0.16,
+					ease: 'power1.in'
 				},
-				0.39
+				0.72
 			);
 		}
 	}, container);

@@ -301,7 +301,7 @@
 		}
 
 		const clamped = Math.min(80, Math.abs(normalized));
-		const increment = Math.min(0.115, clamped / 740);
+		const increment = Math.min(0.154, clamped / 555);
 		holdDirection = dir;
 		lastHoldInputTs = Date.now();
 		holdProgress = Math.min(1, holdProgress + increment);
@@ -309,7 +309,7 @@
 		if (holdProgress >= 1) {
 			stopDecayLoop();
 			holdSnapping = true;
-			snapCooldownUntil = Date.now() + 1150;
+			snapCooldownUntil = Date.now() + 1450;
 			portfolioState.step(dir === 'next' ? 1 : -1, 'wheel');
 			if (snapTimer) clearTimeout(snapTimer);
 			snapTimer = setTimeout(() => {
@@ -317,7 +317,7 @@
 				holdProgress = 0;
 				holdDirection = null;
 				snapTimer = undefined;
-			}, 220);
+			}, 240);
 		} else {
 			startDecayLoop();
 		}
