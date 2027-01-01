@@ -271,26 +271,26 @@
 
 		<div
 			style={`opacity: ${badgeOpacity.toFixed(3)};`}
-			class="absolute left-1/2 -translate-x-1/2 {direction === 'next' ? 'bottom-5' : 'top-5'} inline-flex items-center gap-2.5 border px-3.5 py-1.5 font-mono text-[10.5px] leading-none uppercase whitespace-nowrap transition-colors duration-150 {snapping
+			class="absolute left-1/2 -translate-x-1/2 {direction === 'next' ? 'bottom-5' : 'top-5'} inline-flex items-center gap-2.5 border px-3.5 py-1.5 font-mono text-[10.5px] leading-none uppercase whitespace-nowrap transition-colors duration-150 {snapping || retracting
 				? 'border-[var(--fg)] bg-[var(--fg)] text-[var(--bg)]'
 				: 'border-[var(--border-strong)] bg-[var(--bg)]/95 text-[var(--fg)]'}"
 		>
-			{#if snapping}
-				<span class="tracking-[0.14em]">SNAP -&gt; {targetLabel}</span>
-			{:else}
-				<span class="tracking-[0.14em]">{direction === 'next' ? '↓' : '↑'} {retracting ? 'SWITCH' : 'HOLD'}</span>
+			<span class="tracking-[0.14em]">{direction === 'next' ? '↓' : '↑'} {snapping || retracting ? 'RELEASE' : 'HOLD'}</span>
+			<span
+				class="relative inline-block h-[6px] w-[84px] overflow-hidden border transition-colors duration-150 {snapping || retracting
+					? 'border-[var(--bg)]/45 bg-[var(--bg)]/20'
+					: 'border-[var(--border-strong)]/60 bg-[var(--surface-2)]'}"
+			>
 				<span
-					class="relative inline-block h-[6px] w-[84px] overflow-hidden border border-[var(--border-strong)]/60 bg-[var(--surface-2)]"
-				>
-					<span
-						class="block h-full w-full origin-left bg-[var(--fg)]"
-						style={`transform: scaleX(${clampedProgress.toFixed(4)});`}
-					></span>
-				</span>
-				<span class="w-[3ch] text-right tabular-nums tracking-[0.06em]">{pct}%</span>
-				<span class="text-[var(--fg-subtle)]">-&gt;</span>
-				<span class="tracking-[0.12em]">{targetLabel}</span>
-			{/if}
+					class="block h-full w-full origin-left transition-colors duration-150 {snapping || retracting
+						? 'bg-[var(--bg)]'
+						: 'bg-[var(--fg)]'}"
+					style={`transform: scaleX(${clampedProgress.toFixed(4)});`}
+				></span>
+			</span>
+			<span class="w-[3ch] text-right tabular-nums tracking-[0.06em]">{pct}%</span>
+			<span class={snapping || retracting ? 'text-[var(--bg)]/70' : 'text-[var(--fg-subtle)]'}>-&gt;</span>
+			<span class="tracking-[0.12em]">{targetLabel}</span>
 		</div>
 	</div>
 {/if}
