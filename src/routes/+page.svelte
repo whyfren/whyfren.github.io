@@ -23,12 +23,8 @@
 	let holdProgress = $state(0);
 	let holdDirection = $state<'next' | 'prev' | null>(null);
 	let holdSnapping = $state(false);
-	let holdTargetLabel = $derived.by(() => {
-		if (!holdDirection) return '';
-		const targetIdx = holdDirection === 'next' ? renderedIndex + 1 : renderedIndex - 1;
-		const sec = SECTIONS[targetIdx];
-		return sec ? sec.title.toUpperCase() : '';
-	});
+	let holdRetracting = $state(false);
+	let holdTargetLabel = $state('');
 
 	let hasMountedStage = false;
 	let enterCleanup: (() => void) | undefined;
@@ -46,6 +42,18 @@
 	let touchStartX = 0;
 	let touchStartY = 0;
 
+	function getSectionLabel(idx: number): string {
+		const sec = SECTIONS[idx];
+		return sec ? sec.title.toUpperCase() : '';
+	}
+
+	function lockScrollCooldown(ms: number) {
+		const target = Date.now() + ms;
+		if (target > snapCooldownUntil) {
+			snapCooldownUntil = target;
+		}
+	}
+
 	function stopDecayLoop() {
 		if (decayRaf) {
 			cancelAnimationFrame(decayRaf);
@@ -54,10 +62,33 @@
 		decayLastTs = 0;
 	}
 
+	function clearSnapTimer() {
+		if (snapTimer) {
+			clearTimeout(snapTimer);
+			snapTimer = undefined;
+		}
+	}
+
 	function resetHold() {
+		clearSnapTimer();
 		stopDecayLoop();
 		holdProgress = 0;
 		holdDirection = null;
+		holdSnapping = false;
+		holdRetracting = false;
+		holdTargetLabel = '';
+	}
+
+	function retractHold() {
+		clearSnapTimer();
+		if (holdDirection === null && holdProgress <= 0.001) {
+			resetHold();
+			return;
+		}
+		holdSnapping = false;
+		holdRetracting = true;
+		lastHoldInputTs = 0;
+		startDecayLoop(true);
 	}
 
 	function cancelEnter() {
@@ -94,8 +125,10 @@
 	async function startExitAndSwap(el: HTMLElement) {
 		cancelEnter();
 		cancelTabAnim();
-		if (!holdSnapping) {
-			resetHold();
+		// Prevent wheel accumulation during the exit animation and for a beat after the new page mounts.
+		lockScrollCooldown(2200);
+		if (!holdSnapping && !holdRetracting && holdProgress > 0) {
+			retractHold();
 		}
 
 		if (prefersReducedMotion()) {
@@ -107,6 +140,7 @@
 				await tick();
 				if (stageEl && !portfolioState.isBooting) {
 					stageEl.scrollTop = 0;
+					lockScrollCooldown(900);
 					if (renderedIndex === 2) {
 						lastAnimatedTab = portfolioState.engineeringTab;
 					}
@@ -137,6 +171,7 @@
 
 					if (stageEl && !portfolioState.isBooting && !isExiting) {
 						stageEl.scrollTop = 0;
+						lockScrollCooldown(1200);
 						startEnter(stageEl);
 					}
 				} finally {
@@ -149,22 +184,30 @@
 		});
 	}
 
-	function startDecayLoop() {
-		if (decayRaf) return;
+	function startDecayLoop(immediate = false) {
+		if (decayRaf) {
+			if (immediate) {
+				lastHoldInputTs = 0;
+			}
+			return;
+		}
 		decayLastTs = performance.now();
 		const step = (now: number) => {
 			decayRaf = 0;
 			if (holdSnapping) return;
 
-			const dtSec = Math.min(0.08, Math.max(0.008, (now - decayLastTs) / 1000));
+			const dtSec = Math.min(0.05, Math.max(0.008, (now - decayLastTs) / 1000));
 			decayLastTs = now;
 
-			if (Date.now() - lastHoldInputTs > 150) {
-				const nextVal = Math.max(0, holdProgress - 1.35 * dtSec);
+			if (immediate || Date.now() - lastHoldInputTs > 150) {
+				const rate = holdRetracting ? 1.15 : 1.35;
+				const nextVal = Math.max(0, holdProgress - rate * dtSec);
 				holdProgress = nextVal;
 				if (nextVal <= 0.001) {
 					holdProgress = 0;
 					holdDirection = null;
+					holdRetracting = false;
+					holdTargetLabel = '';
 					decayLastTs = 0;
 					return;
 				}
@@ -259,7 +302,7 @@
 		const normalized = e.deltaMode === 1 ? raw * 32 : e.deltaMode === 2 ? raw * 300 : raw;
 		if (Math.abs(normalized) < 4) return;
 
-		if (Date.now() < snapCooldownUntil || holdSnapping) return;
+		if (Date.now() < snapCooldownUntil || holdSnapping || holdRetracting || isExiting) return;
 
 		if (canInnerScroll(e.target, normalized)) {
 			if (holdProgress > 0 || holdDirection !== null) {
@@ -295,29 +338,32 @@
 			lastHoldInputTs = Date.now();
 			if (reduced === 0) {
 				holdDirection = null;
+				holdTargetLabel = '';
 				stopDecayLoop();
 			}
 			return;
 		}
 
+		const targetIdx = dir === 'next' ? renderedIndex + 1 : renderedIndex - 1;
 		const clamped = Math.min(80, Math.abs(normalized));
 		const increment = Math.min(0.154, clamped / 555);
 		holdDirection = dir;
+		holdTargetLabel = getSectionLabel(targetIdx);
+		holdRetracting = false;
 		lastHoldInputTs = Date.now();
 		holdProgress = Math.min(1, holdProgress + increment);
 
 		if (holdProgress >= 1) {
 			stopDecayLoop();
 			holdSnapping = true;
-			snapCooldownUntil = Date.now() + 1450;
+			holdRetracting = false;
+			lockScrollCooldown(2200);
 			portfolioState.step(dir === 'next' ? 1 : -1, 'wheel');
-			if (snapTimer) clearTimeout(snapTimer);
+			clearSnapTimer();
 			snapTimer = setTimeout(() => {
-				holdSnapping = false;
-				holdProgress = 0;
-				holdDirection = null;
 				snapTimer = undefined;
-			}, 240);
+				retractHold();
+			}, 200);
 		} else {
 			startDecayLoop();
 		}
@@ -468,6 +514,7 @@
 				direction={holdDirection}
 				targetLabel={holdTargetLabel}
 				snapping={holdSnapping}
+				retracting={holdRetracting}
 			/>
 		</div>
 
