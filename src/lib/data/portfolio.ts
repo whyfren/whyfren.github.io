@@ -618,7 +618,7 @@ export const BEYOND_ITEMS: BeyondItem[] = [
 		title: 'Campfire Jakarta Game Jam',
 		org: 'Campfire Jakarta',
 		category: 'COMPETITION',
-		period: 'Feb–Mar 2026',
+		period: 'Feb - Mar 2026',
 		highlight: 'Shipped Game',
 		summary:
 			'Collaborated in a weekend game jam building Find Treasure in Godot 3.6.2, published directly to itch.io.',

@@ -21,6 +21,9 @@
 	--fg-subtle: #71717a;
 	--fg-inverse: #fafafa;
 	--bg-inverse: #09090b;
+	--accent: #b83b1d;
+	--accent-soft: rgba(184, 59, 29, 0.09);
+	--accent-border: rgba(184, 59, 29, 0.36);
 
 	/* Color exception: syntax highlighting tokens (light monochrome backdrop) */
 	--syn-bg: #f4f4f5;
@@ -48,6 +51,9 @@
 	--fg-subtle: #71717a;
 	--fg-inverse: #09090b;
 	--bg-inverse: #fafafa;
+	--accent: #e05a33;
+	--accent-soft: rgba(224, 90, 51, 0.13);
+	--accent-border: rgba(224, 90, 51, 0.42);
 
 	/* Color exception: syntax highlighting tokens (dark obsidian backdrop) */
 	--syn-bg: #0d0d10;
@@ -143,7 +149,7 @@ body {
 
 /* Focus rings strictly monochrome */
 *:focus-visible {
-	outline: 1.5px solid var(--fg);
+	outline: 1.5px solid var(--accent);
 	outline-offset: 2px;
 }
 

@@ -148,13 +148,15 @@ class PortfolioState {
 		this.pushLog('sys', 'bun run dev -> docked left rail');
 	}
 
-	async copyEmail() {
-		if (!browser) return;
+	async copyEmail(): Promise<boolean> {
+		if (!browser) return false;
 		try {
 			await navigator.clipboard.writeText('frentisradytiapratama@gmail.com');
 			this.pushLog('out', 'copied frentisradytiapratama@gmail.com');
+			return true;
 		} catch (_) {
 			this.pushLog('err', 'clipboard unavailable in this context');
+			return false;
 		}
 	}
 

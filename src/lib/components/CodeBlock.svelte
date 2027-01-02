@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { Check, Copy } from 'lucide-svelte';
 	import { tokenizeCode } from '$lib/utils/syntax';
 	import { cn } from '$lib/utils';
@@ -18,15 +19,24 @@
 	} = $props();
 
 	let copied = $state(false);
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 	let lines = $derived(code.trimEnd().split('\n'));
 
 	async function copyCode() {
 		try {
 			await navigator.clipboard.writeText(code.trimEnd());
 			copied = true;
-			setTimeout(() => (copied = false), 1600);
+			if (copyTimer) clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => {
+				copied = false;
+				copyTimer = undefined;
+			}, 1600);
 		} catch (_) {}
 	}
+
+	onDestroy(() => {
+		if (copyTimer) clearTimeout(copyTimer);
+	});
 </script>
 
 <div

@@ -5,10 +5,12 @@
 	let {
 		content,
 		side = 'right',
+		triggerClass = 'inline-flex',
 		children
 	}: {
 		content: string;
 		side?: 'top' | 'right' | 'bottom' | 'left';
+		triggerClass?: string;
 		children: Snippet;
 	} = $props();
 </script>
@@ -17,7 +19,7 @@
 	<TooltipPrimitive.Root>
 		<TooltipPrimitive.Trigger>
 			{#snippet child({ props })}
-				<span {...props} class="inline-flex">
+				<span {...props} class={triggerClass}>
 					{@render children()}
 				</span>
 			{/snippet}

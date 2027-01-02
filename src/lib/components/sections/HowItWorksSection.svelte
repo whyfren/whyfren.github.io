@@ -29,7 +29,8 @@
 	aria-labelledby="how-heading"
 >
 	<div class="flex flex-col gap-2.5 shrink-0">
-		<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+		<div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+			<span class="text-[var(--accent)] text-[8px] leading-none shrink-0" aria-hidden="true">▲</span>
 			<span data-matrix class="whitespace-nowrap">03 / HOW IT WORKS</span>
 			<span data-hairline class="hidden sm:block h-px w-16 bg-[var(--border-strong)] shrink-0"></span>
 			<span class="hidden sm:inline whitespace-nowrap">ENGINEERING DEPTH</span>
@@ -104,27 +105,27 @@
 
 							<!-- Node 2: Gate 1 -->
 							<rect x="128" y="28" width="100" height="64" rx="2" fill="var(--surface-2)" stroke="var(--fg)" stroke-dasharray="3 2" />
-							<text x="178" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--fg)">GATE 1</text>
+							<text x="178" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--accent)">GATE 1</text>
 							<text x="178" y="68" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="600" fill="var(--fg)">Rule Extract</text>
 							<text x="178" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="var(--fg-muted)">Approve Quote</text>
 
 							<!-- Node 3: Gate 2 -->
 							<rect x="252" y="28" width="100" height="64" rx="2" fill="var(--surface-2)" stroke="var(--fg)" stroke-dasharray="3 2" />
-							<text x="302" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--fg)">GATE 2</text>
+							<text x="302" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--accent)">GATE 2</text>
 							<text x="302" y="68" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="600" fill="var(--fg)">Outline Lock</text>
 							<text x="302" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="var(--fg-muted)">BAB Structure</text>
 
 							<!-- Node 4 -->
 							<rect x="376" y="28" width="100" height="64" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
-							<text x="426" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--fg-subtle)">04 · RUST</text>
+							<text x="426" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--accent)">04 · RUST</text>
 							<text x="426" y="68" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="600" fill="var(--fg)">docx_engine</text>
 							<text x="426" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="var(--fg-muted)">cm → twips XML</text>
 
 							<!-- Node 5: Gate 3 -->
 							<rect x="500" y="28" width="100" height="64" rx="2" fill="var(--surface-2)" stroke="var(--fg)" stroke-dasharray="3 2" />
-							<text x="550" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--fg)">GATE 3</text>
+							<text x="550" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="var(--accent)">GATE 3</text>
 							<text x="550" y="68" text-anchor="middle" font-family="Inter" font-size="10.5" font-weight="600" fill="var(--fg)">QA Audit</text>
-							<text x="550" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="var(--fg-muted)">Score 0–100</text>
+							<text x="550" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="var(--fg-muted)">Score 0-100</text>
 
 							<!-- Node 6 -->
 							<rect x="624" y="28" width="100" height="64" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
@@ -186,7 +187,7 @@
 								{adr.rejected}
 							</p>
 							<div class="mt-auto border-t border-[var(--border)] pt-2.5 font-mono text-[10.5px] text-[var(--fg)]">
-								→ {adr.impact}
+								<span class="text-[var(--accent)] mr-1">→</span>{adr.impact}
 							</div>
 						</article>
 					{/each}
@@ -208,7 +209,7 @@
 				{#each PHILOSOPHY as p}
 					<article data-slice class="border border-[var(--border)] bg-[var(--surface)] rounded-xs p-6 flex flex-col gap-3.5">
 						<div class="flex items-center justify-between">
-							<span class="font-mono text-xl font-semibold text-[var(--fg-subtle)]">{p.index}</span>
+							<span class="font-mono text-xl font-semibold text-[var(--accent)]">{p.index}</span>
 							<span class="h-px flex-1 mx-4 bg-[var(--border)]"></span>
 							<span class="font-mono text-[9.5px] uppercase tracking-widest text-[var(--fg-subtle)]">
 								principle
@@ -240,7 +241,7 @@
 									href={exp.href}
 									target="_blank"
 									rel="noreferrer"
-									class="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--fg-muted)] hover:text-[var(--fg)] shrink-0"
+									class="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--fg-muted)] hover:text-[var(--accent)] shrink-0 transition-colors"
 								>
 									<span>repo</span>
 									<ArrowUpRight class="h-3 w-3" />

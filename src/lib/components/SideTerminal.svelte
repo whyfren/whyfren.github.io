@@ -75,6 +75,7 @@
 		{#if !portfolioState.terminalCollapsed}
 			<div class="flex items-center gap-2 min-w-0">
 				<Terminal class="h-3.5 w-3.5 text-[var(--fg)] shrink-0" />
+				<span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shrink-0" aria-hidden="true"></span>
 				<span class="font-mono text-[11px] font-medium tracking-tight text-[var(--fg)] truncate">
 					whyfren@sys:~
 				</span>
@@ -116,7 +117,7 @@
 				</Tooltip>
 			</div>
 		{:else}
-			<Tooltip content="Expand terminal" side="right">
+			<Tooltip content="Expand terminal" side="right" triggerClass="flex w-full justify-center">
 				<button
 					type="button"
 					onclick={() => (portfolioState.terminalCollapsed = false)}
@@ -140,7 +141,7 @@
 			{#each SECTIONS as section, idx}
 				<li>
 					{#if portfolioState.terminalCollapsed}
-						<Tooltip content={section.title} side="right">
+						<Tooltip content={section.title} side="right" triggerClass="flex w-full">
 							<button
 								type="button"
 								onclick={() => portfolioState.goTo(idx, 'click')}
@@ -162,15 +163,15 @@
 							aria-current={portfolioState.activeIndex === idx ? 'page' : undefined}
 						>
 							<span class="flex items-center gap-2.5 min-w-0">
-								<span class={portfolioState.activeIndex === idx ? 'opacity-75' : 'text-[var(--fg-subtle)]'}>
+								<span class={portfolioState.activeIndex === idx ? 'text-[var(--accent)] font-semibold' : 'text-[var(--fg-subtle)]'}>
 									{section.index}
 								</span>
 								<span class="truncate">{section.shortLabel}</span>
 							</span>
 							<span
 								class="text-[10px] {portfolioState.activeIndex === idx
-									? 'opacity-80'
-									: 'text-[var(--fg-subtle)] opacity-0 group-hover:opacity-100'}"
+									? 'text-[var(--accent)]'
+									: 'text-[var(--accent)] opacity-0 group-hover:opacity-100'}"
 							>
 								↵
 							</span>
@@ -227,12 +228,13 @@
 			{#each portfolioState.logs as entry (entry.id)}
 				<div class="break-words">
 					{#if entry.kind === 'cmd'}
-						<span class="text-[var(--fg-subtle)] mr-1">$</span>
+						<span class="text-[var(--accent)] mr-1">$</span>
 						<span class="text-[var(--fg)]">{entry.text}</span>
 					{:else if entry.kind === 'sys'}
 						<span class="text-[var(--fg-subtle)]">[{entry.time}] {entry.text}</span>
 					{:else if entry.kind === 'err'}
-						<span class="text-[var(--fg)] underline decoration-dotted">! {entry.text}</span>
+						<span class="text-[var(--accent)]">!</span>
+						<span class="text-[var(--fg)] underline decoration-dotted">{entry.text}</span>
 					{:else}
 						<span class="text-[var(--fg-muted)]">{entry.text}</span>
 					{/if}
@@ -241,9 +243,9 @@
 		</div>
 
 		<!-- Interactive CLI Prompt -->
-		<div class="shrink-0 border-t border-[var(--border)] bg-[var(--bg)] p-3">
+		<div class="shrink-0 border-t border-[var(--border)] focus-within:border-t-[var(--accent-border)] bg-[var(--bg)] p-3 transition-colors">
 			<form onsubmit={handleSubmit} class="flex items-center gap-1.5">
-				<span class="font-mono text-[11px] text-[var(--fg-subtle)] select-none">$</span>
+				<span class="font-mono text-[11px] text-[var(--accent)] select-none">$</span>
 				<input
 					bind:this={cliInputRef}
 					bind:value={cliValue}

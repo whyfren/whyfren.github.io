@@ -186,7 +186,7 @@
 		>
 			<div class="flex items-center justify-between border-b border-[#27272a] bg-[#111113] px-3.5 py-2">
 				<div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#a1a1aa]">
-					<span class="inline-block h-1.5 w-1.5 bg-[#fafafa]"></span>
+					<span class="inline-block h-1.5 w-1.5 bg-[#e05a33]"></span>
 					<span>whyfren@sys // boot</span>
 				</div>
 				<span class="font-mono text-[10px] text-[#71717a]">zsh · bun</span>

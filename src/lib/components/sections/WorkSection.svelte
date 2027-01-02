@@ -6,6 +6,7 @@
 	import Button from '$lib/components/ui/button.svelte';
 	import DiformatPreview from '$lib/components/previews/DiformatPreview.svelte';
 	import OskadusiElectionPreview from '$lib/components/previews/OskadusiElectionPreview.svelte';
+	import GithubRepoGazetteer from '$lib/components/GithubRepoGazetteer.svelte';
 
 	let revealColor = $state(false);
 	let active = $derived(portfolioState.selectedProject);
@@ -22,7 +23,8 @@
 	<!-- Header -->
 	<div class="flex flex-wrap items-end justify-between gap-4 shrink-0">
 		<div class="flex flex-col gap-2.5">
-			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+			<div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+				<span class="text-[var(--accent)] text-[8px] leading-none shrink-0" aria-hidden="true">▲</span>
 				<span data-matrix class="whitespace-nowrap">02 / SELECTED WORK</span>
 				<span data-hairline class="hidden sm:block h-px w-16 bg-[var(--border-strong)] shrink-0"></span>
 				<span class="hidden sm:inline whitespace-nowrap">4 HIGH-SIGNAL SYSTEMS</span>
@@ -40,14 +42,14 @@
 			type="button"
 			data-rise
 			onclick={() => (revealColor = !revealColor)}
-			class="font-mono text-[10.5px] uppercase tracking-wider border border-[var(--border)] px-3 py-1.5 rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+			class="font-mono text-[10.5px] uppercase tracking-wider border border-[var(--border)] px-3 py-1.5 rounded-xs text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--accent-border)] transition-colors cursor-pointer"
 		>
 			preview: {revealColor ? 'color locked' : 'mono → '}{#if !revealColor}<span class="lg:hidden">tap</span><span class="hidden lg:inline">hover</span> color{/if}
 		</button>
 	</div>
 
 	<!-- Split Index + Live Preview Stage -->
-	<div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 flex-1 min-h-0 items-start pt-1">
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 min-h-0 items-start pt-1">
 		<!-- Left: Curated Index List -->
 		<div class="lg:col-span-5 flex flex-col min-h-0">
 			<div class="border-t border-[var(--border)]">
@@ -65,13 +67,13 @@
 								portfolioState.openProject(project.id);
 							}
 						}}
-						class="group border-b border-[var(--border)] py-4 px-3.5 transition-colors duration-150 cursor-pointer outline-none {active.id === project.id
-							? 'bg-[var(--surface)]'
-							: 'hover:bg-[var(--surface)]/60'}"
+						class="group border-b border-[var(--border)] border-l-2 py-4 px-3.5 transition-colors duration-150 cursor-pointer outline-none {active.id === project.id
+							? 'bg-[var(--surface)] border-l-[var(--accent)]'
+							: 'border-l-transparent hover:bg-[var(--surface)]/60'}"
 					>
 						<div class="flex items-start justify-between gap-3">
 							<div class="flex items-baseline gap-3 min-w-0">
-								<span class="font-mono text-[11px] text-[var(--fg-subtle)] shrink-0">
+								<span class="font-mono text-[11px] shrink-0 {active.id === project.id ? 'text-[var(--accent)] font-medium' : 'text-[var(--fg-subtle)]'}">
 									{project.index}
 								</span>
 								<div class="min-w-0">
@@ -98,7 +100,7 @@
 											{project.title}
 										</h3>
 										{#if active.id === project.id}
-											<span class="h-1.5 w-1.5 bg-[var(--fg)] rounded-none shrink-0"></span>
+											<span class="text-[var(--accent)] text-[8px] leading-none shrink-0" aria-hidden="true">▲</span>
 										{/if}
 									</div>
 									<p class="text-[12.5px] leading-relaxed text-[var(--fg-muted)] mt-1 line-clamp-2">
@@ -107,7 +109,7 @@
 								</div>
 							</div>
 							<ArrowUpRight
-								class="h-4 w-4 shrink-0 text-[var(--fg-subtle)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[color,transform] mt-1"
+								class="h-4 w-4 shrink-0 text-[var(--fg-subtle)] group-hover:text-[var(--accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[color,transform] mt-1"
 							/>
 						</div>
 
@@ -132,7 +134,7 @@
 						portfolioState.openProject(active.id);
 					}
 				}}
-				class="group relative w-full aspect-[16/10] min-h-[260px] max-h-[400px] border border-[var(--border)] hover:border-[var(--border-strong)] rounded-xs overflow-hidden bg-[var(--surface)] cursor-pointer transition-colors"
+				class="group relative w-full aspect-[16/10] min-h-[260px] max-h-[400px] border border-[var(--border)] hover:border-[var(--accent-border)] rounded-xs overflow-hidden bg-[var(--surface)] cursor-pointer transition-colors"
 			>
 				{#if active.previewKind === 'diformat'}
 					<DiformatPreview alwaysColor={revealColor} />
@@ -150,7 +152,7 @@
 					/>
 				{/if}
 
-				<div class="pointer-events-none absolute bottom-3 right-3 border border-[var(--border-strong)] bg-[var(--bg)]/90 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-wider text-[var(--fg)] opacity-0 group-hover:opacity-100 transition-opacity">
+				<div class="pointer-events-none absolute bottom-3 right-3 border border-[var(--accent-border)] bg-[var(--bg)]/90 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-wider text-[var(--fg)] opacity-0 group-hover:opacity-100 transition-opacity">
 					open case study ↵
 				</div>
 			</div>
@@ -172,4 +174,7 @@
 			</div>
 		</div>
 	</div>
+
+	<!-- Live-with-fallback GitHub Repository Gazetteer -->
+	<GithubRepoGazetteer />
 </section>

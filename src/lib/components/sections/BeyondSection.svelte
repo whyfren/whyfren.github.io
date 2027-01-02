@@ -18,7 +18,8 @@
 	<!-- Header & Filters -->
 	<div class="flex flex-wrap items-end justify-between gap-4 shrink-0">
 		<div class="flex flex-col gap-2.5">
-			<div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+			<div class="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg-subtle)]">
+				<span class="text-[var(--accent)] text-[8px] leading-none shrink-0" aria-hidden="true">▲</span>
 				<span data-matrix class="whitespace-nowrap">04 / BEYOND THE SCREEN</span>
 				<span data-hairline class="hidden sm:block h-px w-16 bg-[var(--border-strong)] shrink-0"></span>
 				<span class="hidden sm:inline whitespace-nowrap">THINGS I’VE BEEN PART OF</span>
@@ -59,7 +60,10 @@
 				<!-- Left: Category + Period -->
 				<div class="md:col-span-3 flex md:flex-col items-center md:items-start justify-between gap-2">
 					<Badge variant={item.highlight === '1st Place' ? 'default' : 'outline'}>
-						{item.highlight}
+						{#if item.highlight === '1st Place'}
+							<span class="text-[var(--accent)] text-[7px] leading-none" aria-hidden="true">▲</span>
+						{/if}
+						<span>{item.highlight}</span>
 					</Badge>
 					<div class="font-mono text-[10.5px] text-[var(--fg-subtle)]">
 						{item.category} · {item.period}
@@ -96,7 +100,7 @@
 							target="_blank"
 							rel="noreferrer"
 							aria-label={`Open ${item.title}`}
-							class="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors"
+							class="inline-flex h-8 w-8 items-center justify-center rounded-xs border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--accent)] hover:border-[var(--accent-border)] transition-colors"
 						>
 							<ArrowUpRight class="h-3.5 w-3.5" />
 						</a>

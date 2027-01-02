@@ -6,6 +6,7 @@
 	import { animateStageEnter, animateStageExit, prefersReducedMotion } from '$lib/motion/matrix';
 	import BootSequence from '$lib/components/BootSequence.svelte';
 	import AsciiHoldOverlay from '$lib/components/AsciiHoldOverlay.svelte';
+	import TopographicBackground from '$lib/components/TopographicBackground.svelte';
 	import SideTerminal from '$lib/components/SideTerminal.svelte';
 	import MobileTerminalBar from '$lib/components/MobileTerminalBar.svelte';
 	import ProjectSheet from '$lib/components/ProjectSheet.svelte';
@@ -226,6 +227,7 @@
 
 		if (booting) {
 			cancelTransitions();
+			resetHold();
 			hasMountedStage = false;
 			renderedIndex = targetIdx;
 			return;
@@ -477,14 +479,16 @@
 		ontouchstart={handleTouchStart}
 		ontouchend={handleTouchEnd}
 	>
-		<!-- Active Section Viewport + Desktop ASCII Scroll-Hold Overlay -->
-		<div class="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+		<!-- Active Section Viewport + Topographic Canvas + Desktop ASCII Scroll-Hold Overlay -->
+		<div class="relative flex-1 min-h-0 flex flex-col overflow-hidden bg-[var(--bg)]">
+			<TopographicBackground activeIndex={renderedIndex} />
+
 			<div
 				bind:this={stageEl}
 				data-allow-scroll="true"
 				data-exiting={isExiting ? 'true' : undefined}
 				onscroll={() => (lastStageScrollTs = Date.now())}
-				class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pane-scroll px-6 py-6 sm:px-8 md:px-10 md:pt-7 md:pb-5 lg:px-14 lg:pt-8 lg:pb-5 xl:px-16 xl:pt-11 xl:pb-7"
+				class="relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pane-scroll px-6 py-6 sm:px-8 md:px-10 md:pt-7 md:pb-5 lg:px-14 lg:pt-8 lg:pb-5 xl:px-16 xl:pt-11 xl:pb-7"
 			>
 				{#if !portfolioState.isBooting}
 					{#key `${renderedIndex}:${renderKey}`}
@@ -522,7 +526,7 @@
 		<footer class="hidden md:flex h-12 shrink-0 items-center justify-between border-t border-[var(--border)] bg-[var(--bg)] px-6 md:px-10 lg:px-14 xl:px-16 font-mono text-[10.5px]">
 			<div class="flex items-center gap-3 min-w-0">
 				<span class="text-[var(--fg)] font-medium">{portfolioState.activeSection.title}</span>
-				<span class="text-[var(--fg-subtle)]">/</span>
+				<span class="text-[var(--accent)]/80">/</span>
 				<span class="text-[var(--fg-subtle)] truncate">{portfolioState.activeSection.path}</span>
 			</div>
 
@@ -535,7 +539,7 @@
 							title={s.title}
 							aria-label={`Go to ${s.title}`}
 							class="h-1 transition-[width,background-color] cursor-pointer {portfolioState.activeIndex === idx
-								? 'w-7 bg-[var(--fg)]'
+								? 'w-7 bg-[var(--accent)]'
 								: 'w-2.5 bg-[var(--border-strong)]/60 hover:bg-[var(--fg-muted)]'}"
 						></button>
 					{/each}
@@ -551,8 +555,8 @@
 					>
 						<ChevronUp class="h-3.5 w-3.5" />
 					</button>
-					<span class="w-9 text-center text-[var(--fg-muted)]">
-						{portfolioState.activeSection.index}/0{SECTIONS.length}
+					<span class="w-9 text-center tabular-nums text-[var(--fg-muted)]">
+						<span class="text-[var(--accent)] font-medium">{portfolioState.activeSection.index}</span>/0{SECTIONS.length}
 					</span>
 					<button
 						type="button"

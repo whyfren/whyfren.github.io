@@ -112,7 +112,7 @@
 		<!-- Problem -->
 		<div class="flex flex-col gap-2">
 			<div class="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
-				01 // Problem
+				<span class="text-[var(--accent)]">01</span> // Problem
 			</div>
 			<p class="text-[13.5px] leading-relaxed text-[var(--fg-muted)]">{project.problem}</p>
 		</div>
@@ -120,12 +120,12 @@
 		<!-- System Architecture -->
 		<div class="flex flex-col gap-2.5">
 			<div class="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg-subtle)]">
-				02 // System Architecture &amp; Decisions
+				<span class="text-[var(--accent)]">02</span> // System Architecture &amp; Decisions
 			</div>
 			<ul class="flex flex-col gap-2">
 				{#each project.systemDesign as item, i}
 					<li class="flex gap-3 text-[13px] leading-relaxed text-[var(--fg)]">
-						<span class="font-mono text-[10.5px] text-[var(--fg-subtle)] shrink-0 mt-0.5">
+						<span class="font-mono text-[10.5px] text-[var(--accent)]/85 shrink-0 mt-0.5">
 							0{i + 1}
 						</span>
 						<span class="text-[var(--fg-muted)]">{item}</span>
