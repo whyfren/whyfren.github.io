@@ -6,7 +6,6 @@
 	import { animateStageEnter, animateStageExit, prefersReducedMotion } from '$lib/motion/matrix';
 	import BootSequence from '$lib/components/BootSequence.svelte';
 	import AsciiHoldOverlay from '$lib/components/AsciiHoldOverlay.svelte';
-	import TopographicBackground from '$lib/components/TopographicBackground.svelte';
 	import SideTerminal from '$lib/components/SideTerminal.svelte';
 	import MobileTerminalBar from '$lib/components/MobileTerminalBar.svelte';
 	import ProjectSheet from '$lib/components/ProjectSheet.svelte';
@@ -479,10 +478,8 @@
 		ontouchstart={handleTouchStart}
 		ontouchend={handleTouchEnd}
 	>
-		<!-- Active Section Viewport + Topographic Canvas + Desktop ASCII Scroll-Hold Overlay -->
+		<!-- Active Section Viewport + Desktop ASCII Scroll-Hold Overlay -->
 		<div class="relative flex-1 min-h-0 flex flex-col overflow-hidden bg-[var(--bg)]">
-			<TopographicBackground activeIndex={renderedIndex} />
-
 			<div
 				bind:this={stageEl}
 				data-allow-scroll="true"
